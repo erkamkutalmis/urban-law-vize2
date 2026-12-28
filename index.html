@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Urban Law" />
+  <meta name="theme-color" id="themeColorMeta" content="#ffffff" />
+  <title>Urban Law — 2. Vize</title>
+  <style>
+    :root {
+      --bg: #f2f4f8;
+      --surface: #ffffff;
+      --surface-2: #eef1f6;
+      --text: #141821;
+      --text-muted: #5c6577;
+      --border: #dfe4ec;
+      --accent: #1d4ed8;
+      --accent-soft: #eaf1ff;
+      --ok: #15803d;
+      --ok-soft: #ecfbf1;
+      --bad: #b91c1c;
+      --bad-soft: #fef0f0;
+      --warn: #b45309;
+      --warn-soft: #fff8e6;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+      --tabbar-h: 64px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0c1017;
+      --surface: #171c26;
+      --surface-2: #222938;
+      --text: #eef1f6;
+      --text-muted: #98a3b8;
+      --border: #2a3345;
+      --accent: #60a5fa;
+      --accent-soft: #162640;
+      --ok: #4ade80;
+      --ok-soft: #12291c;
+      --bad: #f87171;
+      --bad-soft: #31171a;
+      --warn: #fbbf24;
+      --warn-soft: #2e2412;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      touch-action: manipulation;
+    }
+
+    body {
+      padding-bottom: calc(var(--tabbar-h) + max(18px, env(safe-area-inset-bottom)));
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+
+    /* Compact sticky iOS header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: saturate(180%) blur(14px);
+      -webkit-backdrop-filter: saturate(180%) blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: max(10px, env(safe-area-inset-top)) 14px 10px;
+    }
+
+    [data-theme="dark"] .topbar {
+      background: rgba(23, 28, 38, 0.92);
+    }
+
+    .topbar-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      min-width: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .icon-btn {
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .icon-btn:active { transform: scale(0.96); }
+
+    /* Main content */
+    .container {
+      max-width: 780px;
+      margin: 12px auto 0;
+      padding: 0 12px;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* iOS inputs: 16px strictly prevents Safari auto-zoom */
+    .search-input, .filter-select, .num-input {
+      width: 100%;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 16px;
+      min-height: 44px;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .filter-select {
+      background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
+                        linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+      background-position: calc(100% - 18px) calc(50% - 2px), calc(100% - 12px) calc(50% - 2px);
+      background-size: 6px 6px, 6px 6px;
+      background-repeat: no-repeat;
+      padding-right: 34px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      min-height: 44px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .btn-ok {
+      background: var(--ok-soft);
+      color: var(--ok);
+      border-color: var(--ok);
+    }
+
+    .btn-bad {
+      background: var(--bad-soft);
+      color: var(--bad);
+      border-color: var(--bad);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      border-radius: 10px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .toolbar-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-row > .btn { flex: 1; }
+
+    /* Horizontally scrollable pill strip */
+    .pills-scroll {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 2px 2px 6px;
+      scrollbar-width: none;
+    }
+    .pills-scroll::-webkit-scrollbar { display: none; }
+
+    .pill {
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 36px;
+      white-space: nowrap;
+    }
+
+    .pill.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* Banner */
+    .scope-note {
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      margin-bottom: 12px;
+    }
+
+    /* Topic Accordions */
+    .topic-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .topic-header {
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      min-height: 54px;
+    }
+
+    .topic-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .topic-top-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .topic-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    .topic-source {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .chev {
+      font-size: 1rem;
+      color: var(--text-muted);
+      transition: transform 0.16s ease;
+      flex-shrink: 0;
+    }
+
+    .topic-card.collapsed .chev { transform: rotate(-90deg); }
+    .topic-card.collapsed .topic-body { display: none; }
+
+    .topic-body {
+      padding: 2px 14px 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .box {
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 10px 0;
+      font-size: 0.88rem;
+      border-left: 4px solid var(--accent);
+      background: var(--surface-2);
+    }
+    .box.logic { border-left-color: var(--accent); background: var(--accent-soft); }
+    .box.example { border-left-color: var(--ok); background: var(--ok-soft); }
+    .box.warning { border-left-color: var(--warn); background: var(--warn-soft); }
+
+    .topic-body ul {
+      margin: 10px 0;
+      padding-left: 18px;
+      font-size: 0.9rem;
+    }
+    .topic-body li { margin-bottom: 7px; }
+
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 10px 0;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      min-width: 420px;
+    }
+
+    table caption {
+      text-align: left;
+      font-weight: 700;
+      padding: 8px 10px 6px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.84rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      padding: 8px 9px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th:last-child, td:last-child { border-right: none; }
+    tr:last-child td { border-bottom: none; }
+    th { background: var(--surface-2); font-weight: 700; }
+
+    code {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 0.86em;
+      word-break: break-word;
+    }
+
+    /* Cards & Calculators */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .card h3 { margin: 0 0 6px; font-size: 0.96rem; }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    @media (min-width: 680px) {
+      .calc-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .calc-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .calc-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .calc-field label {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .calc-result {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      background: var(--surface-2);
+      border-left: 4px solid var(--accent);
+    }
+    .calc-result.ok { background: var(--ok-soft); border-left-color: var(--ok); }
+    .calc-result.bad { background: var(--bad-soft); border-left-color: var(--bad); }
+
+    /* Traps */
+    .section-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin: 18px 0 8px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .trap-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .trap-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--warn);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 0.88rem;
+      box-shadow: var(--shadow);
+    }
+
+    .trap-head {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--warn);
+      font-weight: 700;
+    }
+
+    /* Compact mobile-friendly ref cards */
+    .ref-card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ref-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 0.88rem;
+    }
+
+    .ref-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .ref-item-title { font-weight: 700; }
+    .ref-item-sub { font-size: 0.82rem; color: var(--text-muted); }
+
+    /* Flashcards with Swipe */
+    .fc-wrap { max-width: 560px; margin: 0 auto; }
+
+    .fc-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 8px 0 10px;
+    }
+
+    .mini-stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+    .mini-stat .lbl { font-size: 0.72rem; color: var(--text-muted); }
+    .mini-stat .val { font-size: 1rem; font-weight: 700; }
+
+    .fc-stage {
+      position: relative;
+      touch-action: pan-y;
+    }
+
+    .fc-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      min-height: 250px;
+      padding: 26px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      margin: 10px 0 12px;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .fc-card.flipped {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .fc-card.swipe-left {
+      border-color: var(--bad);
+      background: var(--bad-soft);
+    }
+
+    .fc-card.swipe-right {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+    }
+
+    .fc-cat {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 12px;
+    }
+
+    .fc-text {
+      font-size: 1.12rem;
+      font-weight: 600;
+      line-height: 1.45;
+      max-width: 480px;
+    }
+
+    .fc-hint {
+      margin-top: 16px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .fc-actions-primary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .fc-actions-secondary {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Quiz compact stats strip */
+    .quiz-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 6px;
+      box-shadow: var(--shadow);
+    }
+    .qs-item { text-align: center; }
+    .qs-lbl { font-size: 0.68rem; color: var(--text-muted); }
+    .qs-val { font-size: 0.92rem; font-weight: 700; }
+
+    .progress-wrap {
+      height: 7px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.22s ease;
+    }
+
+    .exam-banner {
+      background: var(--warn-soft);
+      border: 1px solid var(--warn);
+      color: var(--text);
+      padding: 11px 13px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .exam-banner.show { display: flex; }
+
+    .result-modal {
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+      display: none;
+      box-shadow: var(--shadow);
+    }
+    .result-modal.show { display: block; }
+    .result-modal h2 { margin: 0 0 6px; font-size: 1.1rem; }
+
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .q-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .q-text {
+      font-size: 0.96rem;
+      font-weight: 600;
+      margin: 0 0 12px;
+      line-height: 1.45;
+      white-space: pre-line;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 12px 13px;
+      min-height: 48px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      line-height: 1.35;
+      cursor: pointer;
+    }
+
+    .opt-btn:active { transform: scale(0.99); }
+    .opt-btn.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .opt-btn.correct { border-color: var(--ok); background: var(--ok-soft); font-weight: 600; }
+    .opt-btn.wrong { border-color: var(--bad); background: var(--bad-soft); }
+
+    .tf-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .tf-row .opt-btn {
+      text-align: center;
+      font-weight: 700;
+      min-height: 50px;
+    }
+
+    .blank-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    @media (min-width: 520px) {
+      .blank-row { flex-direction: row; }
+      .blank-row .num-input { flex: 1; }
+    }
+
+    .explanation {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      border-left: 4px solid var(--accent);
+      background: var(--surface-2);
+      display: none;
+    }
+    .explanation.show { display: block; }
+    .explanation.ok { border-left-color: var(--ok); background: var(--ok-soft); }
+    .explanation.bad { border-left-color: var(--bad); background: var(--bad-soft); }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 24px 16px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      font-size: 0.9rem;
+    }
+
+    /* Fixed iOS Bottom Tab Bar */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: saturate(180%) blur(16px);
+      -webkit-backdrop-filter: saturate(180%) blur(16px);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px max(8px, env(safe-area-inset-bottom));
+    }
+
+    [data-theme="dark"] .bottom-nav {
+      background: rgba(23, 28, 38, 0.94);
+    }
+
+    .bottom-nav-inner {
+      max-width: 620px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    .bnav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 4px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 48px;
+    }
+
+    .bnav-btn .ico {
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+
+    .bnav-btn.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    @media (min-width: 760px) {
+      .bottom-nav {
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+        bottom: 12px;
+        width: 480px;
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+        padding: 6px 8px;
+      }
+      body {
+        padding-bottom: 92px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>Urban Law • 2. Vize</h1>
+        <p>SBP 327E • Dosya 1–5 ve (5) • Çevrimdışı hazır</p>
+      </div>
+      <button class="icon-btn" id="themeBtn" aria-label="Tema değiştir">🌙 Koyu</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== 1. NOTLAR ==================== -->
+    <section id="notesView" class="view active">
+      <div class="scope-note">
+        <strong>Kapsam:</strong> 1, 2, 3, 4, 4-(Extention) ve (5) numaralı dosyalar. <em>(6 numaralı dosya finalde.)</em> İlerleme ve seçimler yalnızca kendi telefonunda saklanır.
+      </div>
+
+      <div class="toolbar">
+        <input type="search" class="search-input" id="noteSearch" placeholder="Ara: 7221, DOP, 2960, kamulaştırma..." />
+        <div class="toolbar-row">
+          <button class="btn btn-sm" id="expandAllBtn">Tümünü Aç</button>
+          <button class="btn btn-sm" id="collapseAllBtn">Tümünü Kapat</button>
+        </div>
+      </div>
+
+      <div id="topicsContainer"></div>
+
+      <h2 class="section-title">Hesaplayıcılar (K Formülü &amp; DOP)</h2>
+      <div class="calc-grid">
+        <div class="card">
+          <h3>K Bina Aralığı Formülü (Tip 2)</h3>
+          <p style="margin:0 0 8px;font-size:0.8rem;color:var(--text-muted);"><code>K = (H1 + H2) / 2 + 7 m</code> — Mevcut mesafe ≥ K olmalı.</p>
+          <div class="calc-row">
+            <div class="calc-field"><label for="kH1">H1 (m)</label><input class="num-input" type="number" inputmode="decimal" id="kH1" value="18" step="0.5" min="0" /></div>
+            <div class="calc-field"><label for="kH2">H2 (m)</label><input class="num-input" type="number" inputmode="decimal" id="kH2" value="18" step="0.5" min="0" /></div>
+            <div class="calc-field"><label for="kDist">Mesafe (m)</label><input class="num-input" type="number" inputmode="decimal" id="kDist" value="22" step="0.5" min="0" /></div>
+          </div>
+          <div id="kResult" class="calc-result"></div>
+        </div>
+
+        <div class="card">
+          <h3>DOP Hesaplayıcı (Md. 18)</h3>
+          <p style="margin:0 0 8px;font-size:0.8rem;color:var(--text-muted);">Tavan <strong>%45</strong> (2019 / 7181).</p>
+          <div class="calc-row">
+            <div class="calc-field"><label for="dopTotal">Alan (m²)</label><input class="num-input" type="number" inputmode="numeric" id="dopTotal" value="50000" step="500" min="1" /></div>
+            <div class="calc-field"><label for="dopPublic">Kamu (m²)</label><input class="num-input" type="number" inputmode="numeric" id="dopPublic" value="20000" step="500" min="0" /></div>
+            <div class="calc-field"><label for="dopParcel">Parsel (m²)</label><input class="num-input" type="number" inputmode="numeric" id="dopParcel" value="800" step="50" min="1" /></div>
+          </div>
+          <div id="dopResult" class="calc-result"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. ÖZET (TUZAK, SAYILAR, SÖZLÜK) ==================== -->
+    <section id="refView" class="view">
+      <div class="toolbar">
+        <input type="search" class="search-input" id="refSearch" placeholder="Tuzak, sayı, yasa veya terim ara..." />
+        <div class="pills-scroll" id="refTabs">
+          <button class="pill active" data-ref="traps">15 Tuzak</button>
+          <button class="pill" data-ref="numbers">27 Sayı &amp; Yasa</button>
+          <button class="pill" data-ref="glossary">40 EN–TR Terim</button>
+        </div>
+      </div>
+
+      <div id="refTrapsWrap">
+        <div id="trapsContainer" class="trap-list"></div>
+      </div>
+
+      <div id="refNumbersWrap" style="display:none;">
+        <div id="numbersList" class="ref-card-list"></div>
+      </div>
+
+      <div id="refGlossaryWrap" style="display:none;">
+        <div id="glossaryList" class="ref-card-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. BİLGİ KARTLARI ==================== -->
+    <section id="fcView" class="view">
+      <div class="fc-wrap">
+        <div class="pills-scroll" id="fcTabs">
+          <button class="pill active" data-cat="all">Tümü (40)</button>
+          <button class="pill" data-cat="Kavram (EN→TR)">Kavram</button>
+          <button class="pill" data-cat="Sayı &amp; Yasa">Sayı &amp; Yasa</button>
+          <button class="pill" data-cat="X vs. Y">X vs. Y</button>
+          <button class="pill" data-cat="review">Tekrar Listem</button>
+        </div>
+
+        <div class="fc-stats">
+          <div class="mini-stat"><div class="lbl">Sıra</div><div class="val" id="fcPos">1 / 40</div></div>
+          <div class="mini-stat"><div class="lbl">Biliyorum</div><div class="val" style="color:var(--ok)" id="fcKnown">0</div></div>
+          <div class="mini-stat"><div class="lbl">Tekrar Et</div><div class="val" style="color:var(--warn)" id="fcReview">0</div></div>
+        </div>
+
+        <div class="progress-wrap"><div class="progress-fill" id="fcProgress"></div></div>
+
+        <div class="fc-stage">
+          <div class="fc-card" id="fcCard" tabindex="0" role="button" aria-label="Bilgi kartını çevir">
+            <div class="fc-cat" id="fcCat"></div>
+            <div class="fc-text" id="fcText"></div>
+            <div class="fc-hint" id="fcHint">Dokun → çevir • Sağa kaydır → Biliyorum • Sola → Tekrar</div>
+          </div>
+        </div>
+
+        <div class="fc-actions-primary">
+          <button class="btn btn-bad" id="fcMarkReviewBtn">← Tekrar Et</button>
+          <button class="btn btn-ok" id="fcMarkKnownBtn">Biliyorum ✓ →</button>
+        </div>
+        <div class="fc-actions-secondary">
+          <button class="btn btn-sm" id="fcPrevBtn">Önceki</button>
+          <button class="btn btn-sm" id="fcShuffleBtn">Karıştır</button>
+          <button class="btn btn-sm" id="fcResetBtn">Sıfırla</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. DENEME SINAVI & TEST ==================== -->
+    <section id="quizView" class="view">
+      <div class="quiz-strip">
+        <div class="qs-item"><div class="qs-lbl">Cevap</div><div class="qs-val" id="statAnswered">0/68</div></div>
+        <div class="qs-item"><div class="qs-lbl">Doğru</div><div class="qs-val" style="color:var(--ok)" id="statCorrect">0</div></div>
+        <div class="qs-item"><div class="qs-lbl">Yanlış</div><div class="qs-val" style="color:var(--bad)" id="statWrong">0</div></div>
+        <div class="qs-item"><div class="qs-lbl">Süre</div><div class="qs-val" id="statScore">%0 • 00:00</div></div>
+      </div>
+      <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
+
+      <div class="toolbar">
+        <div class="toolbar-row">
+          <button class="btn btn-primary btn-sm" id="modeToggleBtn" style="flex:2;">Mod: Çalışma</button>
+          <button class="btn btn-sm" id="shuffleBtn">Karıştır</button>
+          <button class="btn btn-sm" id="resetBtn">Sıfırla</button>
+        </div>
+        <select class="filter-select" id="topicFilter"></select>
+        <div class="pills-scroll" id="typeTabs">
+          <button class="pill active" data-type="all">Tümü (68)</button>
+          <button class="pill" data-type="mc">Seçmeli (36)</button>
+          <button class="pill" data-type="tf">D/Y (18)</button>
+          <button class="pill" data-type="blank">Boşluk/Hesap (14)</button>
+          <button class="pill" data-type="wrong">Yanlışlarım</button>
+        </div>
+      </div>
+
+      <div class="exam-banner" id="examBanner">
+        <div><strong>Sınav Modu:</strong> Cevaplar sınav bitene kadar gizli.</div>
+        <button class="btn btn-primary" id="finishExamBtn">Sınavı Bitir ve Değerlendir</button>
+      </div>
+
+      <div class="result-modal" id="resultModal">
+        <h2 id="resultTitle">Sınav Sonucu</h2>
+        <p id="resultSummary" style="margin:0;"></p>
+      </div>
+
+      <div id="questionList"></div>
+    </section>
+  </main>
+
+  <!-- Fixed iOS Bottom Tab Bar -->
+  <nav class="bottom-nav" id="mainNav" aria-label="Ana sekmeler">
+    <div class="bottom-nav-inner">
+      <button class="bnav-btn active" data-view="notesView"><span class="ico">📖</span><span>Notlar</span></button>
+      <button class="bnav-btn" data-view="refView"><span class="ico">⚡</span><span>Özet</span></button>
+      <button class="bnav-btn" data-view="fcView"><span class="ico">🗂️</span><span>Kartlar</span></button>
+      <button class="bnav-btn" data-view="quizView"><span class="ico">✅</span><span>Sınav</span></button>
+    </div>
+  </nav>
+
+  <script>
+    const DATA = {"topics": [{"id": "d1", "badge": "Dosya 1", "title": "Hukuka Giriş ve Hukukun Kaynakları", "source": "URBAN LAW 2026-2027 (1).pdf", "logic": "Şehir hukukunun neden idare hukuku (ve dolayısıyla kamu hukuku) içinde yer aldığını ve hangi kuralın diğerinden üstün olduğunu (normlar hiyerarşisi) kurar. Thomas Hobbes (1651): “Hukuk, temelde düzensiz toplumları bir arada tutan resmi yapıştırıcıdır.”", "bullets": ["<strong>Hukuk kurallarının 3 ayırt edici özelliği<\/strong> (din, ahlak, örf kurallarından farkı): (1) <em>Soyut ve geneldir<\/em> (abstract, applies to everyone), (2) <em>Devlet tarafından tanınır<\/em> (recognized by state), (3) <em>Yaptırımı vardır<\/em> (sanction).", "<strong>Şehir Hukukunun yeri:<\/strong> Kamu Hukuku (<em>Public Law<\/em>) → İdare Hukuku (<em>Administrative Law<\/em>) → <strong>Şehir Hukuku (<em>Urban Law<\/em>)<\/strong>.", "<strong>Normlar Hiyerarşisi (üstten alta):<\/strong> Anayasa (<em>Constitution<\/em>) → Kanun (<em>Law<\/em>) / Cumhurbaşkanlığı Kararnamesi (<em>Presidency Decree<\/em>) → Yönetmelik (<em>By-Law<\/em>) → Genelge (<em>Circular<\/em>). Alttaki üsttekine aykırı olamaz.", "<strong>1982 Anayasası değişikliği:<\/strong> Teklif TBMM üye tamsayısının en az <strong>1/3’ü<\/strong> tarafından yazılı verilir → Genel Kurul’da <strong>2 kez<\/strong> görüşülür → <strong>gizli oyla 3/5<\/strong> çoğunlukla kabul edilir. Cumhurbaşkanı geri gönderirse ve Meclis <strong>2/3<\/strong> ile aynen kabul ederse halkoyuna (<em>referendum<\/em>) sunulabilir.", "<strong>Kanun (Law):<\/strong> Anayasaya dayanır, belirli bir alanı düzenler. 2017 (<strong>6771/16<\/strong>) sonrası teklifi <strong>milletvekilleri<\/strong> (<em>deputies<\/em>) verir. Cumhurbaşkanı <strong>15 gün<\/strong> içinde yayımlar veya gerekçesiyle geri gönderir. Meclis <em>aynen<\/em> kabul ederse yayımlamak zorundadır; <em>değiştirerek<\/em> kabul ederse yeniden geri gönderebilir.", "<strong>CBK (Presidency Decree):<\/strong> Yürütmeye ilişkin konularda çıkar (<strong>16.04.2017 – 6771/16<\/strong>). Anayasanın kanunla düzenlenmesini istediği ve kanunun açıkça düzenlediği konularda çıkarılamaz. <strong>Çelişki hâlinde kanun uygulanır;<\/strong> TBMM aynı konuda kanun çıkarırsa kanun geçerlidir. Resmî Gazete’de yayımlandığı gün yürürlüğe girer.", "<strong>Yönetmelik (By-Law) &amp; Genelge (Circular):<\/strong> Yönetmelik kanunun ayrıntısını gösterir (Cumhurbaşkanlığı ve kamu tüzel kişileri çıkarır). Genelge yönetmeliği ayrıntılı açıklar (bakanlıklar çıkarır)."], "tables": [{"caption": "Kamu Hukuku vs. Özel Hukuk", "headers": ["Özellik", "Kamu Hukuku (Public Law)", "Özel Hukuk (Private Law)"], "rows": [["İlişki", "Birey / şirket ↔ Devlet", "Birey / kurum ↔ Birey / kurum"], ["Konum", "Kamu üstündür (superior power); birey uyar", "Taraflar eşittir; devlet müdahalesi yoktur"], ["Alt Dallar", "Anayasa (Constitutional), İdare (Administrative), Ceza (Criminal)", "Medeni (Civil: eşya/property, sözleşme/contract, aile/family), İş (Labour), Ticaret (Commercial — kısmen kamu hukukuna da değer)"]]}], "example": "<strong>Az ve Öz Örnek:<\/strong> Müteahhitin komşusuyla yaptığı daire satış sözleşmesi <em>özel hukuk<\/em> (eşit taraflar), belediyenin o binaya yapı ruhsatı vermesi ise <em>kamu hukuku / idare hukuku<\/em> (şehir hukuku, kamu üstün) ilişkisidir. Bakanlığın bir genelgesi 3194 sayılı Kanun’la çelişirse kanun uygulanır. <em>(Not: İngiltere/UK yazılı olmayan anayasaya sahiptir.)<\/em>"}, {"id": "d2", "badge": "Dosya 2", "title": "Türk Planlama Sistemi ve Plan Hiyerarşisi", "source": "URBAN LAW-2026-2027 (2).pdf", "logic": "Bir ülkede yapılaşma hakkı ya planla önceden ve bağlayıcı biçimde atanır (düzenleyici sistem) ya da proje bazlı takdirle verilir (takdire bağlı sistem). Türkiye hiyerarşik ve düzenleyici modeli uygular: üst plan alt planın sınırını çizer, aşağı indikçe ölçek büyür ve ayrıntı artar.", "bullets": ["<strong>Hiyerarşi kuralı:<\/strong> Her plan alt planın alanını ve ilkelerini belirler. Aşağı indikçe <strong>+ bilgi, + ayrıntı, + somutlaşma<\/strong> (<em>+information, +detailed, +embodiment<\/em>) artar. Her planın ölçeği, türü, kapsamı, amacı, verisi ve sorunsalı farklıdır.", "<strong>Plan grupları:<\/strong> Ana Plan Türleri (<em>Main<\/em>), Özel Amaçlı Planlar (<em>Special<\/em> — Dosya 4), Tamamlayıcı Planlar (<em>Supplementary<\/em>: ilave, revizyon, değişiklik — Dosya 3).", "<strong>NUTS Bölgeleri (22.09.2002 kararı):<\/strong> <strong>81 il = NUTS3<\/strong> • <strong>26 NUTS2<\/strong> (coğrafi olarak komşu, sosyoekonomik olarak yakın iller) • <strong>12 NUTS1<\/strong>. <strong>22.03.2003<\/strong> YPK kararıyla 26 NUTS2 bölgesi planlama bölgesi kabul edildi; her birinde bir <strong>Kalkınma Ajansı<\/strong> bulunur (ör. TR10 İstanbul, TR51 Ankara, TR31 İzmir, TR42 Doğu Marmara, TR90 Doğu Karadeniz).", "<strong>1/1.000 Uygulama İmar Planında okunanlar (slayt s. 41–46):<\/strong> Yapı adaları, yapı düzeni (ayrık A, blok BL, ön/arka/yan bahçe çekme), yoğunluk (TAKS, Emsal/E), yükseklik (Yencok / Hmax), yaya ve taşıt yol genişlikleri."], "tables": [{"caption": "Düzenleyici vs. Takdire Bağlı Planlama Sistemi", "headers": ["Özellik", "Düzenleyici (Regulatory / Conforming)", "Takdire Bağlı (Discretionary / Performing)"], "rows": [["Yapılaşma hakkı", "Planla önceden atanır", "Proje değerlendirildikten sonra atanır"], ["Planın niteliği", "Bağlayıcı (master plan / zoning ordinance)", "Bağlayıcı olmayan politika referansı"], ["Plan &amp; izin ilişkisi", "Ayrılmaz; izin planın yasal sonucudur", "Ayrıdır (statutorily divorced); izin garantisi yok"], ["Özellik", "Hiyerarşi, az siyasi/bireysel takdir", "Esneklik, tekil duruma uyum, pazarlık (negotiation)"], ["Örnek", "Birçok Avrupa ülkesi, Türkiye", "Birleşik Krallık (UK)"]]}, {"caption": "Türkiye’deki Ana Plan Türleri ve Ölçekler", "headers": ["Grup", "Plan Türü (TR / EN)", "Ölçek", "Öne Çıkan Bilgi"], "rows": [["Sosyoekonomik", "Ulusal Kalkınma Planı (National Development Plan)", "Ölçeksiz (yazılı)", "İlki 1963. Özel komisyon hazırlar, TBMM kanun usulüyle onaylar. 9.'ya kadar 5 yıl, 9. Plan 6 yıl."], ["Sosyoekonomik", "Bölge Planı (Regional Plan)", "Ölçeksiz (yazılı)", "Eğilim, potansiyel, sektörel hedef (slayta göre henüz üretilmemişti)."], ["Mekânsal Strateji", "Ülke / Bölge Düzeyi (Spatial Strategic Plan)", "1/250.000, 1/500.000+", "Sektörel/tematik rapor + ulaşım/eşik. Bakanlık hazırlar ve onaylar."], ["Üst Düzey", "Çevre Düzeni Planı (Top-level Land Use Plan)", "1/100.000, 1/50.000 (il: 1/100.000)", "Bir veya birkaç il; koruma–kullanma dengesi."], ["Üst Düzey", "Metropoliten Alan Nazım Planı", "1/5.000 – 1/25.000", "Büyükşehir ölçeği arazi kullanım ve yatırım kararları."], ["Yerel", "Nazım İmar Planı (Local Land Use Plan)", "1/5.000, 1/2.000", "Arazi kullanımı, yoğunluk, gelişme yönü, ulaşım ilkeleri."], ["Yerel", "Uygulama İmar Planı (Detailed Local Plan)", "1/1.000", "Yapı adası, çekme mesafesi, TAKS/Emsal, Hmax/Yencok, yollar."]]}], "warning": "<strong>Slayt Eskime Notu:<\/strong> Slaytta “şu an 9. Kalkınma Planı uygulanıyor” ve “bölge planları üretilmedi” yazıyor. Sınavda önce slayttaki bilgiyi ver; güncel olarak <strong>12. Kalkınma Planı (2024–2028)<\/strong> yürürlüktedir.", "example": "<strong>Az ve Öz Örnek:<\/strong> İstanbul’un 1/100.000 ÇDP’si kuzey ormanlarını koru der; 1/5.000 Nazım Planı bir mahallede “konut / orta yoğunluk” verir; 1/1.000 Uygulama Planı ise parselde <em>A-3, TAKS=0,30, E=1,50, Yencok=30,50 m, 10 m yol<\/em> gibi somut inşaat koşullarını belirler."}, {"id": "d3", "badge": "Dosya 3", "title": "Yerel Planların Onayı ve Tamamlayıcı Planlar", "source": "URBAN LAW 2026-2027 (3).pdf", "logic": "1985 öncesi yerel planları Ankara (Bayındırlık Bakanlığı) onaylıyordu. 3194 sayılı İmar Kanunu yetkiyi belediyelere devretti (yerelleşme / decentralization). Planlar zamanla yetmediğinde veya değişmesi gerektiğinde ilave, revizyon ve plan değişikliği araçları devreye girer.", "bullets": ["<strong>Kim hazırlar?<\/strong> (1) Belediyenin kendi bürosu, (2) Yetkili özel plancı bürosu, (3) İhale ile özel büro.", "<strong>Onay süreci:<\/strong> Öneri → <strong>Belediye Meclisi onayı<\/strong> → <strong>1 ay askı süresi<\/strong> (<em>suspension period<\/em>) → Uygulama.", "<strong>Bakanlık İstisnası (1 No’lu CBK, 2018):<\/strong> Merkezî kamu yatırımları, kamu arazileri, millî güvenlik / askerî yasak bölgeler, sığınak ve özel güvenlik alanları, enerji ve telekom tesislerinde her tür ve ölçekte plan yapma/onaylama yetkisi Bakanlıktadır. Yetkili idare <strong>2 ay<\/strong> içinde ruhsat vermezse Bakanlık <strong>resen<\/strong> (<em>ex officio<\/em>) ruhsat/iskân verebilir.", "<strong>Plan değişikliğinin 3 şartı:<\/strong> (1) Makul gerekçe (<em>reasonable reasons<\/em>), (2) Kamu yararı (<em>public interest<\/em>), (3) Plan bütünlüğüne ve ana kararlarına aykırı olmama.", "<strong>İstanbul plan değişikliği patlaması (slayt s. 21):<\/strong> 1980’ler: <strong>400<\/strong> • 1990’lar: <strong>450<\/strong> • 2000’ler: <strong>850<\/strong> • Son 10 yıl: <strong>17.000<\/strong>. Çoğu park/otopark gibi donatıları konut/ticarete çevirir ve gerekçesiz olduğu için idare mahkemelerince iptal edilebilir.", "<strong>7221 sayılı Kanun (14.02.2020, md. 12):<\/strong> <em>Parsel bazında<\/em> nüfus, yoğunluk, kat sayısı veya bina yüksekliği artıran değişiklik <strong>yasaktır<\/strong>. Ada bazında ve <strong>tüm maliklerin<\/strong> talebiyle yapılırsa oluşan <strong>değer artışının tamamı (%100)<\/strong> <em>değer artış payı<\/em> (<em>value increase share<\/em>) olarak kamuya alınır; gereken sosyal-teknik-kültürel donatılar ada merkezinden <strong>500 m yarıçap<\/strong> içinde karşılanmalıdır."], "tables": [{"caption": "İlave Plan vs. Revizyon vs. Plan Değişikliği", "headers": ["Araç", "Ne Zaman?", "Kapsam", "Ölçek &amp; Süreç"], "rows": [["İlave Plan (Additional Plan)", "Mevcut plan alanı yetersiz kaldığında", "Mevcut sınıra bitişik yeni alan", "Her ölçek (pratikte 1/25k, 1/5k, 1/1k) • 1 ay askı"], ["Revizyon (Revision)", "Mevcut plan ihtiyacı karşılamadığında", "Planın büyük kısmı veya tamamı", "Her ölçek (pratikte 1/25k, 1/5k, 1/1k) • 1 ay askı"], ["Plan Değişikliği (Amendment)", "Makul gerekçe ve kamu yararı varsa", "Parsel ölçeği", "Yeni planla aynı onay süreci • 1 ay askı"]]}, {"caption": "3 Tip Plan Değişikliği (Types of Plan Changes)", "headers": ["Tip", "Konusu", "Zorunlu Kriterler"], "rows": [["Tip 1", "Sosyal / teknik altyapının başka kullanıma dönüşümü", "Aynı hizmet alanında yerine yenisi ayrılır + ilgili bakanlık görüşü alınır (okul → MEB)."], ["Tip 2", "Nüfus yoğunluğu (kat veya emsal artışı)", "Donatı artırılır + bina aralığı <strong>K = (H1 + H2)/2 + 7 m<\/strong> formülünü sağlar."], ["Tip 3", "Yol genişletme, daraltma, yer değiştirme", "Devamlılık kesilmez • çıkmaz sokak (cul-de-sac) yasak • yeni alanda yaya ≥ 3 m, taşıt ≥ 10 m, parsel girişi ≥ 7 m • karayolunda KGM görüşü."]]}], "example": "<strong>Sayısal Örnek (K Formülü):<\/strong> <code>K = (H1 + H2) / 2 + 7 m<\/code>. İki bina da 18 m olacak ve aralarındaki mesafe <strong>22 m<\/strong> ise: <code>K = (18+18)/2 + 7 = 25 m<\/code>. Gerekli 25 m &gt; mevcut 22 m olduğu için <strong>değişiklik yapılamaz<\/strong>. (Aşağıdaki interaktif hesaplayıcıdan kendi sayılarını deneyebilirsin.)"}, {"id": "d4", "badge": "Dosya 4", "title": "Özel Amaçlı Planlar", "source": "URBAN LAW -2026-2027 (4).pdf", "logic": "3194 sayılı İmar Kanunu’nun 4. maddesi özel amaçlı kanunlara istisna tanıdı. Zamanla sayıları arttı ve kararları 3194’ün önüne geçti. Başlangıçta 4 temel özel kanun vardı: Boğaziçi (2960), Büyükşehir (3030→5216), Koruma (2863) ve Turizm (2634).", "bullets": ["<strong>1. Boğaziçi Kanunu — 2960 (1983):<\/strong> Amaç Boğaziçi’ni korumak ve yoğunluk artışını önlemektir (imar afları amacından saptırdı). <strong>4 bölge<\/strong> vardır (aşağıdaki tablo). Ayrıca slaytta Boğaziçi orman/koruları <strong>5.300 ha<\/strong> olarak belirtilir (Beykoz, Sarıyer, Üsküdar).", "<strong>2. Büyükşehir Kanunu — 5216 (eski 3030, 1984):<\/strong> Organlar: meclis, encümen, başkan. <strong>1/5.000 – 1/25.000 Nazım Planı<\/strong> büyükşehir hazırlar ve meclisi onaylar. <strong>1/1.000 Uygulama Planını<\/strong> ilçe hazırlar → ilçe meclisi kabul eder → <strong>büyükşehir meclisi<\/strong> aynen veya değiştirerek onaylar.", "<strong>3. Kültür ve Tabiat Varlıklarını Koruma Kanunu — 2863 (1983; 5226, 2004):<\/strong> Tekil varlıkları, kentsel/arkeolojik/doğal sit alanlarını tesciller. <strong>08.08.2011 – 648 sayılı KHK<\/strong> ile tek kurul yapısı ikiye ayrıldı: <em>Kültür varlıkları<\/em> → Kültür Varlıklarını Koruma Yüksek Kurulu ve Bölge Kurulları • <em>Tabiat varlıkları<\/em> → Tabiat Varlıklarını Koruma Merkez ve Bölge Komisyonları (tespit: araştırma ekibi → bölge komisyonu → genel müdürlük → Cumhurbaşkanlığı). Vakıf varlıkları → <strong>Vakıflar Genel Müdürlüğü<\/strong>; Özel Çevre Koruma Bölgeleri → Tabiat Varlıklarını Koruma Genel Müdürlüğü.", "<strong>Koruma Amaçlı İmar Planı (Conservation-Aimed Plan):<\/strong> Katılımcı hazırlanır, plan yapılana kadar <em>geçiş dönemi koruma esasları ve kullanma şartları<\/em> uygulanır. <strong>3 yıl<\/strong> içinde yapılır (ek süre verilebilir). Akış: Kurul inceler → Belediye <strong>2 ay<\/strong> içinde görüş verir → Kurul uygun bulur → Belediye onaylar.", "<strong>4. Turizmi Teşvik Kanunu — 2634 (1982):<\/strong> Bakanlık önerisiyle <strong>Cumhurbaşkanı<\/strong> belirler. <em>Tourism Region<\/em> (bölge) = geniş alan (Alanya, Kapadokya); <em>Tourism Zone<\/em> (merkez) = parsel ölçeği (bölge içi veya dışı). Tüm ölçek planları <strong>Kültür ve Turizm Bakanlığı<\/strong> yapar ve onaylar. Eleştiri: kentin geri kalanıyla işlevsel ilişki göz ardı edilir."], "tables": [{"caption": "Boğaziçi Kanunu (2960) — 4 Bölge", "headers": ["Bölge (TR / EN)", "Alan (Slayt)", "Plan Yetkisi", "Yapılaşma Hakkı"], "rows": [["Sahil Şeridi (Shore Zone)", "—", "İBB Meclisi → Başkan → Ankara Yüksek Kurul", "Yeni yapılaşma hakkı YOK"], ["Öngörünüm (Front View Zone)", "4.300 ha", "İBB Meclisi → Başkan → Ankara Yüksek Kurul", "Yeni yapılaşma hakkı YOK"], ["Geri Görünüm (Back View Zone)", "1.000 ha", "5216’ya göre yerel plan", "Yalnız konut • h = 12,50 m, oran 0,15"], ["Etkilenme (Impacted Zone)", "5.300 ha", "5216’ya göre yerel plan", "Yalnız konut • h = 15,50 m, oran 0,15"]]}], "example": "<strong>Az ve Öz Örnek:<\/strong> Boğaz öngörünümünde yeni apartman yapılamaz; geri görünümde yalnız konut ve <code>h=12,50 m, oran 0,15<\/code> sınırı vardır. Kapadokya’daki bir <em>turizm merkezinde<\/em> (zone) 1/1.000 planı belediye değil <strong>Kültür ve Turizm Bakanlığı<\/strong> onaylar."}, {"id": "d4e", "badge": "Dosya 4-Ext", "title": "Kentsel Dönüşüm ve 6306 Sayılı Kanun", "source": "URBAN LAW 4-(Extention).pdf", "logic": "Afet riski altındaki yapıların hızlıca tespit edilmesi, boşaltılması ve güvenli yapıların inşa edilmesi için 6306 sayılı Kanun olağanüstü araçlar getirir (resen tespit, elektrik/su/gaz kesme, %50+1 çoğunluk, vergi/harç muafiyeti).", "bullets": ["<strong>Riskli yapı akışı:<\/strong> Başvuru/resen tespit (masraf maliklere ait) → Bakanlık/idareye bildirim, tapuya şerh → Tahliye-yıkım tutanağı (binaya asılır + e-Devlet + muhtarlıkta <strong>15 gün<\/strong> ilan) → <strong>15 gün<\/strong> teknik komiteye itiraz (30 gün dava) → <strong>en az 90 gün<\/strong> içinde tahliye/yıkım → Yıkılmazsa elektrik, su, doğalgaz kesilir; mülki amir kollukla yıktırır → Tapudaki şerh kalkar, taşınmaz <strong>arsa<\/strong> olur → Pay oranında <strong>%50+1<\/strong> karar.", "<strong>Güçlendirme (Retrofitting):<\/strong> <strong>90 gün<\/strong> içinde teknik olarak mümkün olduğu raporlanır ve maliklerin <strong>4/5<\/strong>’i karar verirse ruhsat alınıp güçlendirme yapılabilir.", "<strong>Katılmayanın payı:<\/strong> Önce rayiçten düşük olmamak üzere açık artırmayla diğer paydaşlara satılır. Satılamazsa riskli alan ve rezerv alanda Başkanlık/idare/TOKİ satın alır; riskli yapıda anlaşmayı kabul eden üçüncü kişiye satılır.", "<strong>3 yapım modeli:<\/strong> (1) <em>Kat karşılığı<\/em> (flat-for-floor), (2) <em>Taahhüt<\/em> (undertaking agreement — belli ücret), (3) <em>Hasılat paylaşımı<\/em> (revenue sharing — satış geliri paylaşımı).", "<strong>Teşvik ve muafiyetler:<\/strong> Kira yardımı (malik, kiracı, sınırlı ayni hak sahibi); noter, tapu, belediye harçları muaf; büyükşehirde net <strong>150 m²<\/strong>’ye kadar konutta <strong>KDV %1<\/strong> (<em>2012/4116 BKK — güncel oran farklı olabilir<\/em>)."], "tables": [{"caption": "5 Kentsel Dönüşüm Kanunu (Slayt s. 2)", "headers": ["Kanun", "Amaç", "Yetkili", "Kamulaştırma / Kritik Fark"], "rows": [["5104", "Kuzey Ankara girişi kentsel dönüşüm", "Ankara BŞB, ilçeler", "Anlaşma esası + Kamulaştırma var"], ["5366", "Yıpranan koruma alanlarını yenileme", "Belediye, İÖİ, Bakanlar Kurulu, KTVKK", "Kamulaştırma, satın alma, kat karşılığı, sınırlı ayni hak"], ["5393 md. 73", "İl ve ilçe belediyelerinde dönüşüm", "Belediyeler", "Hak sahipleri belirsiz • Kamulaştırma var"], ["5998", "İl, ilçe ve büyükşehir dönüşümü", "Büyükşehir + belediyeler", "<strong>KAMULAŞTIRMA YOK!<\/strong> Satış ve md. 18 (gecekondu dahil)"], ["6306", "Afet riskli alan iyileştirme/yenileme", "Cumhurbaşkanlığı, Bakanlık, Belediye, TOKİ", "Kamulaştırma + kiracılar dahil + konut/kredi/sertifika"]]}, {"caption": "6306 — 3 Ölçek/Tür Karşılaştırması (Slayt s. 23–24)", "headers": ["Özellik", "Riskli Yapı (Risky Building)", "Riskli Alan (Risky Area)", "Rezerv Yapı Alanı (Reserve Area)"], "rows": [["Ölçek &amp; Talep", "Tek yapı • 1 malik yeter veya resen", "Alan • Başkanlık/TOKİ/idare/malikler", "Alan • Başkanlık/TOKİ/idare/tüm malikler"], ["Karar / Onay", "Lisanslı kuruluş tespit eder (Bakanlık onay)", "Cumhurbaşkanı", "Bakanlık"], ["Ölçüt", "Ekonomik ömür / teknik &amp; deprem verisi", "Zemin/yapı risk raporu veya ≥ %65 aykırı yapı", "Gözlemsel veri + gerekçe raporu"], ["İtiraz &amp; Dava", "15 gün itiraz • 30 gün dava", "30 gün dava", "30 gün dava"], ["Hizmet Kesme / Yıkım", "Elektrik/su/gaz kesilir • min 90 gün", "Elektrik/su/gaz kesilir", "Kesinti yok (—)"], ["Çoğunluk", "%50+1 (pay oranında)", "%50+1 (pay oranında)", "—"]]}], "example": "<strong>Az ve Öz Örnek:<\/strong> Eşit paylı 10 daireli riskli apartmanda yıkım sonrası yeniden yapım kararı için <strong>6 daire (%50+1)<\/strong>, yıkım yerine güçlendirme için ise <strong>8 daire (4/5)<\/strong> gerekir."}, {"id": "d5", "badge": "Dosya 5", "title": "Uygulama İmar Planının Uygulanması ve Yapı İzni", "source": "URBAN LAW 2026-2027(5).pdf", "logic": "1/1.000 plan kâğıt üstündeki karardır. Ham kadastro parselini yapılaşmaya hazır imar parseline çevirmek için 3 araç kullanılır: İsteğe Bağlı, Arsa Düzenlemesi (md. 18 — DOP) ve Kamulaştırma. İnşaatın yasal sayılması içinse hem yapı ruhsatı hem iskân gerekir.", "bullets": ["<strong>On-site vs. Off-site servis:<\/strong> <em>On-site<\/em> = yol, drenaj, gaz, elektrik, açık alan, park; <em>Off-site<\/em> = okul, hastane, kanalizasyon/arıtma merkezi.", "<strong>İsteğe Bağlı Yöntem 4 istisnası<\/strong> (teknik rapor + encümen/il idare kurulu kararı gerekir): (a) çok sayıda ada/parsel oluşturmayan donatı ve kamu yatırımları, (b) büyük kısmı yapılaşmış, fiilen md. 18 mümkün olmayan alanlar, (c) koruma amaçlı planda tescilli yapı/cephe/çekme engeli, (d) çoğu oluşmuş yapı adasının kalanı. Parselin tamamı kamu alanındaysa LR/kamulaştırma beklenir. Cephe/alan nedeniyle yapılaşamayan malikler <strong>3 ay<\/strong> içinde anlaşamazsa belediye <strong>rızasız<\/strong> ifraz/tevhid yapar.", "<strong>DOP kuralları (md. 18):<\/strong> Tavan <strong>%35 → 2003: %40 → 2019 (7181): %45<\/strong>. <strong>%45 aşılırsa<\/strong> tescil dışı alan, rızayla kamu veya Hazine arazisi kullanılır; yetmezse kamulaştırma. Kural olarak bir parselden <strong>bir kez<\/strong> alınır (nüfus/yapılaşma artışı varsa ilk kesinti %45’e tamamlanır). Yeni değer eskisinden az olamaz. Yapı nedeniyle alınamıyorsa bedele çevrilir.", "<strong>Kamulaştırma (Anayasa md. 46; 2942 / 1983; 4650 / 2001):<\/strong> 2 şart: <em>kamu yararı kararı<\/em> + <em>bedelin ödenmesi<\/em>. <strong>4650 reformu (2001):<\/strong> satın alma usulü + ödenek Merkez Bankasında bloke edilmeden başlanamaması. <strong>3 sorun:<\/strong> uzun süreç, belirsiz kamu yararı (dava konusu), gerçeği tam yansıtmayan bedel (dava konusu).", "<strong>Kamulaştırma akışı (slayt s. 35–37):<\/strong> Ödenek → Kamu yararı kararı &amp; onay (<em>imar planına göre yapılan işte ayrıca karar gerekmez; bakanlık kararı onay istemez<\/em>) → Taşınmaz tespiti → Kamulaştırma kararı → Satın alma denemesi → Asliye Hukuk’ta bedel/tescil talebi → Meşruhatlı davetiye (<strong>30 gün<\/strong> idare mahkemesi iptal davası + <em>ferağ yasağı<\/em>) → Anlaşma daveti → Olmazsa bilirkişi → <em>Bedel tespitine temyiz mümkün<\/em> → <strong>15 gün<\/strong> içinde para yatırma → <strong>Tescil kararı (kesin, temyiz edilemez; esaslı değişiklik yasağı)<\/strong> → Tescil.", "<strong>Yasal yapı ve yapı izni:<\/strong> Yasal yapı = <strong>Yapı ruhsatı<\/strong> (<em>construction permit<\/em>) + <strong>İskân<\/strong> (<em>occupancy permit<\/em>). Belediye (sınır dışı: il özel idaresi) verir; yapı sahibi başvurur. Belgeler: tapu, mimari, statik, elektrik, tesisat, hesaplar, <em>röperli kroki<\/em>. Süre: <strong>2 yılda başla, 5 yılda bitir<\/strong>. Yeni gelişme alanında 2 şart: (1) LR onaylı olmalı, (2) yol/kanalizasyon/içme suyu yapılmış olmalı (istisna: altyapı payının <strong>%25’i peşin<\/strong>, kalanı altyapı bitince <strong>6 ay<\/strong> içinde)."], "tables": [{"caption": "3 Uygulama Aracının Karşılaştırması", "headers": ["Özellik", "İsteğe Bağlı (Voluntary)", "Arsa Düzenlemesi (md. 18 / LR)", "Kamulaştırma (Expropriation)"], "rows": [["İşlem", "İfraz, tevhid, terk (cede)", "Parsellerin plana göre yeniden dağıtımı", "Mülkiyetin zorla kamuya geçmesi"], ["Malik Rızası", "Var", "Aranmaz", "Aranmaz"], ["Karşılık", "Bedelsiz terk", "Eşit oranda DOP (en çok %45)", "Bedel ödenir"], ["Artı / Eksi", "Hızlı, belediyeye ucuz", "Hem imar parseli hem donatı üretir", "Uzun, pahalı, davalı"]]}], "warning": "<strong>Slayt Eskime Notu:<\/strong> Slayttaki 19. sayfada “reduce it to 40%” ifadesi kalmıştır; aynı dosyadaki 17. sayfa ve güncel 7181 sayılı Kanun’a göre DOP tavanı <strong>%45<\/strong>’tir.", "example": "<strong>Sayısal Örnek (DOP):<\/strong> <code>50.000 m²<\/code> alanda <code>20.000 m²<\/code> kamu alanı gereksin → <code>DOP = %40<\/code> (≤ %45, uygun). <code>800 m²<\/code> parsel <code>320 m²<\/code> bırakır, <strong><code>480 m²<\/code> imar parseli<\/strong> alır. (Aşağıdaki interaktif hesaplayıcıdan dene!)"}], "numbers": [["Dosya 1", "Anayasa değişikliği (1982)", "Teklif ≥ 1/3 • 2 görüşme • Kabul ≥ 3/5 (gizli oy) • Geri gönderme sonrası ≥ 2/3 → halkoyu"], ["Dosya 1", "Kanun yayımlama / geri gönderme", "15 gün (aynen kabul edilirse CB yayımlamak zorundadır)"], ["Dosya 1", "CBK dayanağı &amp; yürürlüğü", "16.04.2017 – 6771/16 • Resmî Gazete günü yürürlüğe girer"], ["Dosya 2", "Ulusal Kalkınma Planı", "İlki 1963 • 9.'ya kadar 5 yıl, 9. Plan 6 yıl (güncel: 12. Plan 2024–2028)"], ["Dosya 2", "NUTS bölgeleri (2002)", "NUTS1: 12 • NUTS2: 26 (kalkınma ajansları, 2003) • NUTS3: 81 il"], ["Dosya 2", "Plan ölçekleri", "Sosyoekonomik: ölçeksiz • Strateji: 1/250k–1/500k+ • ÇDP: 1/100k–1/50k • Metropol: 1/5k–1/25k • Nazım: 1/5k–1/2k • Uygulama: 1/1k"], ["Dosya 3", "3194 yerelleşme yılı", "1985 (plan onay yetkisi merkezden belediyelere geçti)"], ["Dosya 3", "Askı süresi (Suspension)", "1 ay (ilave, revizyon ve değişiklikte de aynı)"], ["Dosya 3", "Bakanlık resen ruhsat (1 No’lu CBK)", "2 ay içinde yetkili idare ruhsat vermezse"], ["Dosya 3", "İstanbul plan değişikliği (slayt)", "1980'ler: 400 • 1990'lar: 450 • 2000'ler: 850 • Son 10 yıl: 17.000"], ["Dosya 3", "K bina aralığı formülü (Tip 2)", "K = (H1 + H2) / 2 + 7 m"], ["Dosya 3", "Tip 3 yol genişlikleri (yeni alan)", "Yaya ≥ 3 m • Taşıt ≥ 10 m • Parsel girişi ≥ 7 m"], ["Dosya 3", "7221 sayılı Kanun (14.02.2020)", "Parselde artış yasak • Donatı 500 m yarıçap • Değer artışının %100'ü kamuya"], ["Dosya 4", "3194 md. 4 ilk 4 özel kanun", "2960 (1983) • 3030→5216 (1984) • 2863 (1983) • 2634 (1982)"], ["Dosya 4", "Boğaziçi (2960) alan &amp; yükseklik", "Öngörünüm 4.300 ha (hak yok) • Geri 1.000 ha (12,50 m / 0,15) • Etkilenme 5.300 ha (15,50 m / 0,15) • Orman 5.300 ha"], ["Dosya 4", "648 sayılı KHK (kurul ayrımı)", "08.08.2011 (Kültür: Kurul • Tabiat: Komisyon)"], ["Dosya 4", "Koruma amaçlı imar planı (2863)", "3 yıl içinde yapılır • Belediye görüşü 2 ay"], ["Dosya 4-Ext", "6306 riskli alan imara aykırı yapı", "En az %65"], ["Dosya 4-Ext", "6306 itiraz, ilan ve dava", "İtiraz: 15 gün • Muhtarlık ilanı: 15 gün • Dava: 30 gün"], ["Dosya 4-Ext", "6306 yıkım, karar &amp; güçlendirme", "Yıkım: ≥ 90 gün • Karar: %50+1 • Güçlendirme: 4/5"], ["Dosya 4-Ext", "6306 KDV oranı (slayt 2012/4116)", "Büyükşehir net 150 m²'ye kadar %1 KDV"], ["Dosya 5", "Rızasız ifraz/tevhid süresi", "Malikler 3 ay içinde anlaşamazsa"], ["Dosya 5", "DOP üst sınırı (md. 18)", "%35 → 2003: %40 → 2019 (7181): %45"], ["Dosya 5", "Kamulaştırma yasaları", "Anayasa md. 46 • 2942 (1983) • 4650 (2001)"], ["Dosya 5", "Kamulaştırma süreleri", "İptal davası: 30 gün • Bedel yatırma: 15 gün"], ["Dosya 5", "Yapı ruhsatı süreleri", "2 yılda başla • 5 yılda bitir"], ["Dosya 5", "Altyapısız yeni alanda ruhsat", "Payın %25'i peşin • Kalanı altyapı bitince 6 ay içinde"]], "glossary": [["Law", "Hukuk", "Toplumdaki davranışları yönlendiren ve kamu kurumlarınca uygulatılan kurallar bütünü."], ["Sanction", "Yaptırım", "Hukuk kuralına uyulmadığında devletin uyguladığı zorlayıcı sonuç (ceza, yıkım)."], ["Public Law", "Kamu Hukuku", "Birey–devlet arasındaki, devletin üstün yetkili olduğu ilişkileri düzenleyen hukuk dalı."], ["Private Law", "Özel Hukuk", "Bireyler/kurumlar arasındaki eşit ilişkileri düzenleyen hukuk dalı."], ["Administrative Law", "İdare Hukuku", "Yönetimin işleyişini ve yetkilerini düzenleyen kamu hukuku dalı (Şehir Hukuku buradadır)."], ["Constitution", "Anayasa", "Devletin temel belgesi; organları kurar, iktidarı sınırlar, temel hakları korur."], ["Promulgation", "Yayımlama", "Kabul edilen kanunun Cumhurbaşkanı tarafından Resmî Gazete’de yayımlanması (15 gün)."], ["Presidency Decree", "CBK", "Cumhurbaşkanının yürütme konularında çıkardığı düzenleme; kanunla çelişirse kanun uygulanır."], ["By-Law", "Yönetmelik", "Kanunun uygulama ayrıntılarını gösteren, kanuna aykırı olamayan düzenleme."], ["Circular", "Genelge", "Bakanlıkların yönetmelikleri ayrıntılı açıklamak için çıkardığı metin."], ["Regulatory / Conforming", "Düzenleyici Sistem", "Yapılaşma hakkı planla önceden/bağlayıcı verilir; plan ve izin ayrılmaz (Türkiye)."], ["Discretionary / Performing", "Takdire Bağlı Sistem", "Plan rehberdir; izin proje bazında esnek ve pazarlıkla verilir (Birleşik Krallık)."], ["Hierarchy", "Plan Hiyerarşisi", "Üst planın alt planın çerçevesini çizmesi; aşağı indikçe ayrıntı ve somutluk artar."], ["Top-level Land Use Plan", "Çevre Düzeni Planı", "Bir veya birkaç ili kapsayan, koruma–kullanma dengesini kuran 1/100k–1/50k plan."], ["Local Land Use Plan", "Nazım İmar Planı", "Arazi kullanımı, yoğunluk ve ulaşım ilkelerini gösteren 1/5k–1/2k plan."], ["Detailed Local Plan", "Uygulama İmar Planı", "Ada, çekme, yükseklik ve yol genişliklerini gösteren 1/1.000 plan."], ["Suspension Period", "Askı Süresi", "Meclis onayından sonra planın itiraz için ilan edildiği 1 aylık süre."], ["Ex Officio", "Resen", "Talep beklemeksizin kurumun kendi yetkisiyle doğrudan işlem yapması."], ["Additional Plan", "İlave Plan", "Mevcut plan yetmediğinde sınıra bitişik yeni alan ekleyen plan."], ["Revision of Plan", "Plan Revizyonu", "Mevcut planın büyük kısmının veya tamamının yenilenmesi."], ["Plan Change / Amendment", "Plan Değişikliği", "Makul gerekçe ve kamu yararıyla parsel ölçeğinde yapılan değişiklik."], ["Cul-de-sac", "Çıkmaz Sokak", "Devamlılığı olmayan sokak; Tip 3 yol değişiklikleriyle oluşturulamaz."], ["Value Increase Share", "Değer Artış Payı", "7221'e göre ada bazında yoğunluk artışında oluşan değer artışının tamamının kamuya alınması."], ["Conservation-Aimed Plan", "Koruma Amaçlı Plan", "Sit alanları için katılımcı yaklaşımla 3 yılda hazırlanan plan."], ["Risky Area", "Riskli Alan (6306)", "Zemin/yapı riski veya ≥%65 aykırılık nedeniyle Cumhurbaşkanınca ilan edilen alan."], ["Reserve Building Area", "Rezerv Yapı Alanı", "Yeni yerleşim, gelir getirici proje veya donatı için Bakanlıkça belirlenen alan."], ["Risky Building", "Riskli Yapı", "Lisanslı kuruluşça yıkılma/ağır hasar riski tespit edilen tekil yapı."], ["Retrofitting", "Güçlendirme", "90 gün içinde teknik rapor + 4/5 çoğunlukla binayı yıkmadan sağlamlaştırma."], ["Flat-for-Floor", "Kat Karşılığı", "Arsayı müteahhite verip yeni binadan belli oranda bağımsız bölüm alma."], ["Undertaking Agreement", "Taahhüt Usulü", "Belirli bir bedelle müteahhite bina yaptırma."], ["Revenue Sharing", "Hasılat Paylaşımı", "Satıştan elde edilen gelirin arsa sahibi ile müteahhit arasında paylaşılması."], ["Cadastral Parcel", "Kadastro Parseli", "İmara göre henüz düzenlenmemiş ham parsel."], ["Urban Serviced Plot", "İmar Parseli", "Plana ve kanuna göre yapılaşmaya hazır düzenlenmiş parsel."], ["On-site / Off-site", "Alan İçi / Dışı Servis", "On-site: yol, park, elektrik, drenaj. Off-site: okul, hastane, arıtma."], ["Subdivision / Assembly / Cede", "İfraz / Tevhid / Terk", "Parseli bölme / birleştirme / kamu alanını rızayla bedelsiz bırakma."], ["Land Readjustment (LR)", "Arsa Düzenlemesi (md. 18)", "Rızasız ve eşit DOP kesintisiyle düzenli imar parseli ve donatı üretme."], ["Contribution Percentage (DOP)", "DOP", "Md. 18'de kamu alanları için her parselden kesilen eşit pay (tavan %45)."], ["Expropriation", "Kamulaştırma", "Kamu yararı ve bedel ödemesiyle özel mülkiyetin zorla kamuya geçişi."], ["Construction Permit", "Yapı Ruhsatı", "İnşaata başlama izni (2 yılda başla, 5 yılda bitir)."], ["Occupancy Permit", "İskân (Yapı Kullanma)", "İnşaat bitince yasal kullanım izni (yasal yapı = ruhsat + iskân)."]], "traps": [["CBK vs. Kanun", "Çelişirse her zaman <strong>kanun<\/strong> uygulanır. TBMM aynı konuda kanun çıkarırsa CBK değil kanun geçerlidir."], ["Anayasa vs. Normal Kanun İadesi", "Normal kanun <em>aynen<\/em> kabul edilirse CB yayımlamak zorundadır. Anayasa değişikliğinde geri gönderme sonrası <strong>2/3<\/strong> kabulle halkoyuna sunulabilir."], ["Regulatory vs. Discretionary", "Plan ve izin ayrılmaz + bağlayıcı = <strong>Regulatory (Türkiye)<\/strong>. Ayrı + esnek/pazarlık = <strong>Discretionary (UK)<\/strong>."], ["Ölçeksiz Planlar", "<strong>Ulusal Kalkınma Planı<\/strong> ve <strong>Bölge Planı<\/strong> ölçeksiz ve yazılıdır."], ["1985 Yerelleşmesi", "3194 sayılı Kanun ile plan onay yetkisi Bayındırlık Bakanlığından <strong>belediyelere<\/strong> geçti."], ["1 Ay vs. 2 Ay", "Plan askı süresi <strong>1 ay<\/strong> (ilave/revizyon/değişiklik dahil). Bakanlığın resen ruhsat süresi <strong>2 ay<\/strong>."], ["K Formülü Tuzağı", "<code>K = (H1+H2)/2 + 7 m<\/code>. Bulduğun K <em>minimum gerekli mesafedir<\/em>. Mevcut mesafe K’dan küçükse <strong>yapılamaz<\/strong>."], ["7221 Değer Artış Payı", "<strong>Parsel<\/strong> bazında yoğunluk artışı yasak. <strong>Ada<\/strong> + tüm malikler → artışın <strong>%100’ü<\/strong> kamuya, donatı <strong>500 m<\/strong> yarıçapta."], ["Boğaziçi 2+2 Ayrımı", "Sahil + Öngörünüm = Ankara Yüksek Kurul (yeni hak yok). Geri (12,50 m) + Etkilenme (15,50 m) = 5216 (oran 0,15, yalnız konut)."], ["648 Sayılı KHK (08.08.2011)", "Tek kurul ikiye ayrıldı: Kültür → <strong>Kurul<\/strong> • Tabiat → <strong>Komisyon<\/strong>. Vakıf → Vakıflar Genel Müdürlüğü."], ["Turizm Region vs. Zone", "<strong>Region<\/strong> (bölge) = geniş alan. <strong>Zone<\/strong> (merkez) = parsel ölçeği (bölge içi/dışı). İkisini de Kültür ve Turizm Bakanlığı onaylar."], ["5998 Sayılı Kanun İstisnası", "Slayttaki 5 kentsel dönüşüm kanunundan <strong>kamulaştırma olmayan tek kanun 5998<\/strong>’dir."], ["6306 Yetki &amp; Çoğunluk", "Riskli alan: <strong>Cumhurbaşkanı<\/strong> • Rezerv alan: <strong>Bakanlık<\/strong> • Riskli yapı: <strong>lisanslı kuruluş<\/strong>. Karar: <strong>%50+1<\/strong> • Güçlendirme: <strong>4/5<\/strong>."], ["DOP %40 vs. %45", "2003’te %40, 2019 (<strong>7181<\/strong>) ile <strong>%45<\/strong>. Slayttaki eski “40%” satırına aldanma; tavan <strong>%45<\/strong>."], ["Kamulaştırmada Temyiz", "<strong>Bedel tespiti<\/strong> temyiz edilebilir; ancak <strong>tescil kararı kesindir, temyiz edilemez<\/strong>."]], "flashcards": [{"cat": "Kavram (EN→TR)", "q": "Public Law vs. Private Law temel farkı nedir?", "a": "Kamu hukukunda birey–devlet ilişkisi vardır ve kamu üstündür; özel hukukta taraflar eşittir."}, {"cat": "Kavram (EN→TR)", "q": "Urban Law (Şehir Hukuku) hangi hukuk dalının altındadır?", "a": "Kamu Hukuku → İdare Hukuku (Administrative Law)."}, {"cat": "Kavram (EN→TR)", "q": "Hukuk kurallarının din/ahlak/örf kurallarından 3 farkı nedir?", "a": "1) Soyut ve genel olması, 2) Devletçe tanınması, 3) Yaptırım (sanction) içermesi."}, {"cat": "Kavram (EN→TR)", "q": "Regulatory (Conforming) planlama sisteminin 2 temel özelliği?", "a": "Yapılaşma hakkı planla önceden/bağlayıcı verilir ve plan ile uygulama izni ayrılmaz (hiyerarşik)."}, {"cat": "Kavram (EN→TR)", "q": "Discretionary (Performing) sistem hangi ülkede uygulanır?", "a": "Birleşik Krallık (UK) — esnek, proje bazlı, pazarlığa açık."}, {"cat": "Kavram (EN→TR)", "q": "Suspension Period (Askı Süresi) nedir ve ne kadardır?", "a": "Belediye meclisi onayından sonra planın ilan edildiği 1 aylık süredir."}, {"cat": "Kavram (EN→TR)", "q": "Ex officio (Resen) yetkiye Dosya 3’ten örnek?", "a": "Yetkili idare 2 ay içinde ruhsat vermezse Bakanlığın kendiliğinden ruhsat vermesi."}, {"cat": "Kavram (EN→TR)", "q": "Value Increase Share (Değer Artış Payı) hangi kanunla ve ne oranda?", "a": "7221 sayılı Kanun (2020); ada bazında + tüm maliklerin talebiyle değer artışının tamamı (%100)."}, {"cat": "Kavram (EN→TR)", "q": "Cul-de-sac nedir, nerede yasaktır?", "a": "Çıkmaz sokaktır; Tip 3 (yol) plan değişiklikleriyle oluşturulamaz."}, {"cat": "Kavram (EN→TR)", "q": "Retrofitting (Güçlendirme) şartları nelerdir?", "a": "90 gün içinde teknik uygunluk tespiti + maliklerin 4/5 çoğunluğu."}, {"cat": "Kavram (EN→TR)", "q": "On-site ve Off-site servis farkı?", "a": "On-site: yol, park, elektrik, drenaj. Off-site: okul, hastane, kanalizasyon/arıtma merkezi."}, {"cat": "Kavram (EN→TR)", "q": "Subdivision, Assembly ve Abandonment (Cede) ne demektir?", "a": "İfraz (bölme), tevhid (birleştirme), terk (kamu alanını rızayla bedelsiz bırakma)."}, {"cat": "Kavram (EN→TR)", "q": "Contribution Percentage (DOP) nedir?", "a": "Md. 18 arsa düzenlemesinde kamu alanları için her parselden eşit kesilen oran (tavan %45)."}, {"cat": "Kavram (EN→TR)", "q": "Cadastral parcel vs. Urban serviced plot farkı?", "a": "Kadastro parseli ham/düzenlenmemiş; imar parseli plana ve kanuna göre yapılaşmaya hazır."}, {"cat": "Sayı &amp; Yasa", "q": "1982 Anayasası değişiklik teklif / kabul / CB sonrası kabul oranları?", "a": "Teklif 1/3 • Kabul 3/5 (gizli oy, 2 görüşme) • Geri gönderme sonrası 2/3 (halkoyu yolu)."}, {"cat": "Sayı &amp; Yasa", "q": "Cumhurbaşkanı kanunu kaç gün içinde yayımlar veya geri gönderir?", "a": "15 gün."}, {"cat": "Sayı &amp; Yasa", "q": "Türkiye NUTS1, NUTS2 ve NUTS3 sayıları?", "a": "12 NUTS1 • 26 NUTS2 (planlama bölgesi & kalkınma ajansları) • 81 NUTS3 (il)."}, {"cat": "Sayı &amp; Yasa", "q": "Ulusal Kalkınma Planı ilk kez ne zaman çıktı, kim onaylar?", "a": "1963; TBMM kanun usulüyle onaylar."}, {"cat": "Sayı &amp; Yasa", "q": "K formülü nedir? H1=16, H2=14, mesafe=20 m ise uygun mu?", "a": "K = (16+14)/2 + 7 = 22 m. 22 > 20 olduğu için UYGUN DEĞİL."}, {"cat": "Sayı &amp; Yasa", "q": "Yeni gelişme alanında Tip 3 yol asgari genişlikleri?", "a": "Yaya 3 m • Taşıt 10 m • Parsel girişi 7 m."}, {"cat": "Sayı &amp; Yasa", "q": "İstanbul plan değişikliği sayıları (slayta göre)?", "a": "1980'ler: 400 • 1990'lar: 450 • 2000'ler: 850 • Son 10 yıl: 17.000."}, {"cat": "Sayı &amp; Yasa", "q": "Boğaziçi Geri Görünüm ve Etkilenme imar değerleri?", "a": "Geri: h=12,50 m • Etkilenme: h=15,50 m • İkisinde de oran 0,15, yalnız konut."}, {"cat": "Sayı &amp; Yasa", "q": "Koruma amaçlı imar planı kaç yılda yapılır, belediye görüşü kaç aydır?", "a": "3 yıl içinde yapılır; belediye görüşü 2 ay içinde verilir."}, {"cat": "Sayı &amp; Yasa", "q": "6306 riskli alanda imara aykırı yapı oranı eşiği?", "a": "En az %65."}, {"cat": "Sayı &amp; Yasa", "q": "6306 riskli yapı: itiraz, dava ve yıkım süreleri?", "a": "İtiraz 15 gün • Dava 30 gün • Yıkım en az 90 gün."}, {"cat": "Sayı &amp; Yasa", "q": "DOP tavanının tarihsel değişimi?", "a": "%35 → 2003: %40 → 2019 (7181): %45."}, {"cat": "Sayı &amp; Yasa", "q": "40.000 m² alanda 14.000 m² kamu alanı: DOP ve 1.000 m² parselden kalan?", "a": "DOP = %35; 1.000 m² parselden 650 m² kalır (350 m² kesinti)."}, {"cat": "Sayı &amp; Yasa", "q": "Kamulaştırmada iptal davası ve bedel yatırma süreleri?", "a": "İptal davası 30 gün (idare mahkemesi) • Bedel yatırma 15 gün."}, {"cat": "Sayı &amp; Yasa", "q": "Yapı ruhsatı alındıktan sonra başlama ve bitirme süreleri?", "a": "2 yıl içinde başla, 5 yıl içinde bitir."}, {"cat": "Sayı &amp; Yasa", "q": "Altyapısız yeni alanda ruhsat istisnası oranı ve süresi?", "a": "%25 peşin, kalanı altyapı bitince 6 ay içinde."}, {"cat": "X vs. Y", "q": "İlave plan, Revizyon ve Plan değişikliği farkı?", "a": "İlave: bitişik yeni alan • Revizyon: planın büyük kısmı/tamamı • Değişiklik: parsel ölçeği."}, {"cat": "X vs. Y", "q": "Tourism Region vs. Tourism Zone farkı?", "a": "Region geniş alan (Alanya, Kapadokya); Zone parsel ölçeği (bölge içi veya dışı)."}, {"cat": "X vs. Y", "q": "648 KHK (08.08.2011) öncesinde ve sonrasında kurullar?", "a": "Önce tek ortak kurul; sonra Kültür (Kurul) ve Tabiat (Komisyon) olarak ayrıldı."}, {"cat": "X vs. Y", "q": "5 dönüşüm kanunundan hangisinde kamulaştırma YOKTUR?", "a": "5998 sayılı Kanun."}, {"cat": "X vs. Y", "q": "6306’da Riskli Alan, Rezerv Alan ve Riskli Yapıyı kim belirler?", "a": "Riskli alan: Cumhurbaşkanı • Rezerv alan: Bakanlık • Riskli yapı: lisanslı kuruluş."}, {"cat": "X vs. Y", "q": "4650 sayılı Kanun (2001) kamulaştırmada hangi 2 değişikliği getirdi?", "a": "Satın alma usulü ve ödenek Merkez Bankasında bloke edilmeden başlanamaması."}, {"cat": "X vs. Y", "q": "Kamulaştırmada bedel tespiti vs. tescil kararının temyiz farkı?", "a": "Bedel tespiti temyiz edilebilir; tescil kararı kesindir, temyiz edilemez."}, {"cat": "X vs. Y", "q": "CBK ile Kanun çelişirse hangisi uygulanır?", "a": "Her zaman Kanun uygulanır."}, {"cat": "X vs. Y", "q": "Büyükşehirde 1/1.000 Uygulama Planını kim hazırlar, kim onaylar?", "a": "İlçe belediyesi hazırlar ve meclisi kabul eder; Büyükşehir Belediye Meclisi onaylar."}, {"cat": "X vs. Y", "q": "Flat-for-floor vs. Undertaking vs. Revenue sharing farkı?", "a": "Kat karşılığı: daire/işyeri payı • Taahhüt: sabit ücret • Hasılat paylaşımı: satış geliri yüzdesi."}], "questions": [{"id": 1, "type": "mc", "topic": "Dosya 1: Hukuka Giriş", "q": "Aşağıdakilerden hangisi hukuk kurallarını din, ahlak ve örf kurallarından ayıran üç özellikten biri DEĞİLDİR?", "options": ["Soyut ve genel olması (abstract, applies to everyone)", "Devlet tarafından tanınması", "Yaptırım (sanction) içermesi", "Bireysel vicdana dayanması"], "answer": 3, "exp": "Dosya 1 s. 4: Hukuk kurallarının 3 özelliği soyut-genel olması, devletçe tanınması ve yaptırım içermesidir."}, {"id": 2, "type": "mc", "topic": "Dosya 1: Hukuka Giriş", "q": "Şehir Hukuku (Urban Law) hangi ana hukuk dalının altındadır?", "options": ["Özel Hukuk → Medeni Hukuk", "Kamu Hukuku → İdare Hukuku", "Özel Hukuk → Ticaret Hukuku", "Kamu Hukuku → Ceza Hukuku"], "answer": 1, "exp": "Dosya 1 s. 17: Urban Law, Public Law içinde Administrative Law (İdare Hukuku) altındadır."}, {"id": 3, "type": "mc", "topic": "Dosya 1: Hukuka Giriş", "q": "Normlar hiyerarşisinde üstten alta doğru doğru sıralama hangisidir?", "options": ["Kanun → Anayasa → Genelge → Yönetmelik", "Anayasa → Yönetmelik → Kanun → Genelge", "Anayasa → Kanun/CBK → Yönetmelik → Genelge", "Anayasa → Genelge → Yönetmelik → Kanun"], "answer": 2, "exp": "Dosya 1 s. 18: Constitution → Law or President Decree → By-Laws → Circular."}, {"id": 4, "type": "mc", "topic": "Dosya 1: Hukuka Giriş", "q": "1982 Anayasasına göre Anayasa değişikliği teklifi ve kabul çoğunlukları aşağıdakilerden hangisidir?", "options": ["Teklif 1/5, kabul 2/3 (açık oy)", "Teklif 1/3, kabul 3/5 (gizli oy, 2 görüşme)", "Teklif 1/2, kabul 3/4 (gizli oy)", "Teklif 1/4, kabul salt çoğunluk"], "answer": 1, "exp": "Dosya 1 s. 20: En az 1/3 yazılı teklif, Genel Kurul'da 2 görüşme, gizli oyla 3/5 kabul. CB iadesi sonrası 2/3 ile halkoyuna sunulabilir."}, {"id": 5, "type": "mc", "topic": "Dosya 1: Hukuka Giriş", "q": "Cumhurbaşkanı, TBMM tarafından kabul edilen normal bir kanunu kaç gün içinde yayımlar veya geri gönderir?", "options": ["7 gün", "10 gün", "15 gün", "30 gün"], "answer": 2, "exp": "Dosya 1 s. 24: 15 gün içinde yayımlar veya gerekçeli olarak TBMM'ye geri gönderir."}, {"id": 6, "type": "mc", "topic": "Dosya 1: Hukuka Giriş", "q": "Bir Cumhurbaşkanlığı Kararnamesi (Presidency Decree) ile bir Kanun (Law) çelişirse hangisi uygulanır?", "options": ["Tarihi yeni olan uygulanır", "Her zaman CBK uygulanır", "Her zaman Kanun uygulanır", "Danıştay karar verir"], "answer": 2, "exp": "Dosya 1 s. 26–27: Çelişki hâlinde kanun hükümleri uygulanır; TBMM aynı konuda kanun çıkarırsa kanun geçerlidir."}, {"id": 7, "type": "mc", "topic": "Dosya 2: Planlama Sistemi", "q": "Düzenleyici (regulatory / conforming) planlama sistemi için aşağıdakilerden hangisi doğrudur?", "options": ["Plan bağlayıcı olmayan bir rehberdir", "Plan ve yapı izni yasal olarak birbirinden ayrılmıştır", "Yapılaşma hakkı planla önceden ve bağlayıcı olarak atanır", "Birleşik Krallık (UK) bu sistemin tipik örneğidir"], "answer": 2, "exp": "Dosya 2 s. 2–4: Regulatory sistemde haklar önceden ve bağlayıcı planla belirlenir; plan ve uygulama izni ayrılmaz (ör. Türkiye, Avrupa)."}, {"id": 8, "type": "mc", "topic": "Dosya 2: Planlama Sistemi", "q": "Takdire bağlı (discretionary / performing) planlama sisteminin en bilinen ülke örneği hangisidir?", "options": ["Türkiye", "Fransa", "Almanya", "Birleşik Krallık (UK)"], "answer": 3, "exp": "Dosya 2 s. 7: UK planlama sistemi takdire bağlı (discretionary) modele dayanır."}, {"id": 9, "type": "mc", "topic": "Dosya 2: Planlama Sistemi", "q": "Aşağıdaki plan ikilisinden hangisi ölçeksiz ve yazılı (written, no scale) planlardır?", "options": ["Nazım ve Uygulama İmar Planı", "Ulusal Kalkınma Planı ve Bölge Planı", "Çevre Düzeni Planı ve Mekânsal Strateji Planı", "Metropoliten Plan ve Nazım Plan"], "answer": 1, "exp": "Dosya 2 s. 14: Sosyoekonomik planlar (National Development Plan & Regional Plans) ölçeksiz yazılı planlardır."}, {"id": 10, "type": "mc", "topic": "Dosya 2: Planlama Sistemi", "q": "İlk Ulusal Kalkınma Planı hangi yıl yürürlüğe girdi ve hangi organ tarafından onaylanır?", "options": ["1963 — TBMM (kanun usulüyle)", "1985 — Bakanlık", "1950 — Cumhurbaşkanlığı", "1972 — Kalkınma Ajansları"], "answer": 0, "exp": "Dosya 2 s. 15–16: İlki 1963'te yürürlüğe girdi; TBMM kanun kabul usulüyle onaylar."}, {"id": 11, "type": "mc", "topic": "Dosya 2: Planlama Sistemi", "q": "Türkiye'deki NUTS1, NUTS2 ve NUTS3 bölge sayıları hangi seçenekte doğru verilmiştir?", "options": ["7 – 26 – 81", "12 – 26 – 81", "12 – 30 – 81", "26 – 12 – 51"], "answer": 1, "exp": "Dosya 2 s. 18–19: 12 NUTS1, 26 NUTS2 (planlama bölgesi & kalkınma ajansları), 81 NUTS3 (il)."}, {"id": 12, "type": "mc", "topic": "Dosya 2: Planlama Sistemi", "q": "Mekânsal Strateji Planlarının (Spatial Strategic Plans) ölçeği ve onay makamı nedir?", "options": ["1/100.000 — Belediye Meclisi", "1/250.000, 1/500.000+ — Çevre ve Şehircilik Bakanlığı", "1/5.000 — Büyükşehir Meclisi", "1/1.000 — Kültür ve Turizm Bakanlığı"], "answer": 1, "exp": "Dosya 2 s. 14 & 26: 1/250.000, 1/500.000 ve üstü; Bakanlık hazırlar ve onaylar."}, {"id": 13, "type": "mc", "topic": "Dosya 2: Planlama Sistemi", "q": "Nazım İmar Planı (Local Land Use Plan) ile Uygulama İmar Planı (Detailed Local Plan) ölçekleri hangisidir?", "options": ["1/100.000 ve 1/25.000", "1/5.000–1/2.000 ve 1/1.000", "1/25.000 ve 1/5.000", "1/5.000 ve 1/500"], "answer": 1, "exp": "Dosya 2 s. 14: Local land use plan = 1/5.000, 1/2.000; Detailed local plan = 1/1.000."}, {"id": 14, "type": "mc", "topic": "Dosya 3: Plan Onayı & Değişiklik", "q": "1985'te 3194 sayılı İmar Kanunu ile yerel plan onay yetkisi hangi kurumdan hangi kuruma devredildi?", "options": ["Belediyelerden → Bakanlığa", "Bayındırlık Bakanlığından → Belediyelere", "Valiliklerden → İl Özel İdaresine", "Danıştaydan → TBMM'ye"], "answer": 1, "exp": "Dosya 3 s. 2–3: Yerelleşme (decentralization) politikasıyla merkezî yönetimden belediyelere devredildi."}, {"id": 15, "type": "mc", "topic": "Dosya 3: Plan Onayı & Değişiklik", "q": "Belediye meclisince onaylanan yerel imar planının askı süresi (suspension period) ne kadardır?", "options": ["15 gün", "1 ay", "2 ay", "3 ay"], "answer": 1, "exp": "Dosya 3 s. 5, 10, 15: İlave, revizyon ve plan değişikliğinde de askı süresi 1 aydır."}, {"id": 16, "type": "mc", "topic": "Dosya 3: Plan Onayı & Değişiklik", "q": "1 No'lu CBK (2018) kapsamında yetkili idare kaç ay içinde ruhsat vermezse Bakanlık resen ruhsat verebilir?", "options": ["1 ay", "2 ay", "3 ay", "6 ay"], "answer": 1, "exp": "Dosya 3 s. 6: Başvuru tarihinden itibaren 2 ay içinde ruhsat verilmezse Bakanlık ex officio (resen) verebilir."}, {"id": 17, "type": "mc", "topic": "Dosya 3: Plan Onayı & Değişiklik", "q": "Mevcut plan alanı yetersiz kaldığında plan sınırına BİTİŞİK yeni alan açmak için yapılan plan hangisidir?", "options": ["Plan revizyonu (revision)", "Plan değişikliği (amendment)", "İlave plan (additional plan)", "Koruma amaçlı plan"], "answer": 2, "exp": "Dosya 3 s. 8: Additional plans are made adjacent to the borders of local physical plan."}, {"id": 18, "type": "mc", "topic": "Dosya 3: Plan Onayı & Değişiklik", "q": "Tip 1 plan değişikliği (bir okul alanının kaldırılıp konuta çevrilmesi) için hangi iki şart aranır?", "options": ["K formülü ve Karayolları görüşü", "Aynı hizmet alanında yeni donatı ayrılması ve ilgili bakanlık (MEB) görüşü", "Sadece belediye başkanı onayı", "500 m yarıçap dışında eşdeğer alan ve KGM görüşü"], "answer": 1, "exp": "Dosya 3 s. 26: Aynı hizmet alanında yeni donatı ayrılmalı + ilgili bakanlığın (okul için MEB) görüşü alınmalı."}, {"id": 19, "type": "mc", "topic": "Dosya 3: Plan Onayı & Değişiklik", "q": "H1 = 18 m ve H2 = 18 m olan iki bina arasındaki mevcut mesafe 22 m'dir. K formülüne göre bu yoğunluk artışı yapılabilir mi?", "options": ["Evet, K = 18 m < 22 m", "Evet, K = 22 m = 22 m", "Hayır, K = 25 m > 22 m", "Hayır, K = 43 m > 22 m"], "answer": 2, "exp": "Dosya 3 s. 30: K = (18 + 18)/2 + 7 = 25 m. 25 m > 22 m olduğundan yapılamaz."}, {"id": 20, "type": "mc", "topic": "Dosya 3: Plan Onayı & Değişiklik", "q": "7221 sayılı Kanun (2020) ile ada bazında ve tüm maliklerin talebiyle yapılan değer artışında kamuya alınan pay ne kadardır?", "options": ["%25", "%45", "%50", "Tamamı (%100)"], "answer": 3, "exp": "Dosya 3 s. 35: Entire increasing value is taken as the value increase share (donatı ise 500 m yarıçapta karşılanır)."}, {"id": 21, "type": "mc", "topic": "Dosya 4: Özel Planlar", "q": "Boğaziçi Kanunu (2960) kapsamında aşağıdaki bölgelerin hangilerinde YENİ yapılaşma hakkı YOKTUR?", "options": ["Geri görünüm ve Etkilenme bölgesi", "Sahil şeridi ve Öngörünüm bölgesi", "Öngörünüm ve Geri görünüm bölgesi", "Yalnızca Sahil şeridi"], "answer": 1, "exp": "Dosya 4 s. 8–9: Sahil şeridi ve Öngörünümde yeni hak yok, plan Ankara'daki Yüksek Kurul onayına gider."}, {"id": 22, "type": "mc", "topic": "Dosya 4: Özel Planlar", "q": "Boğaziçi Geri Görünüm ve Etkilenme bölgelerinde verilen maksimum yükseklik ve oran değerleri hangisidir?", "options": ["Geri 9,50 m / Etkilenme 12,50 m (0,10)", "Geri 12,50 m / Etkilenme 15,50 m (ikisi de 0,15)", "İkisi de 15,50 m (0,25)", "Geri 15,50 m / Etkilenme 12,50 m (0,15)"], "answer": 1, "exp": "Dosya 4 s. 9: Geri görünüm h=12,50 m, Etkilenme h=15,50 m; ikisinde de Plot Ratio: 0,15 ve yalnız konut."}, {"id": 23, "type": "mc", "topic": "Dosya 4: Özel Planlar", "q": "5216 sayılı Kanun'a göre büyükşehirlerde 1/1.000 Uygulama İmar Planı süreci nasıl işler?", "options": ["Büyükşehir hazırlar ve Bakanlık onaylar", "İlçe hazırlar → ilçe meclisi kabul eder → büyükşehir meclisi onaylar", "İlçe hazırlar ve kaymakam onaylar", "Bakanlık hazırlar ve belediye ilan eder"], "answer": 1, "exp": "Dosya 4 s. 14: Preparation: District; Approval: District Council → Approval: Metropolitan Municipal Council."}, {"id": 24, "type": "mc", "topic": "Dosya 4: Özel Planlar", "q": "08.08.2011 tarihli 648 sayılı KHK ile 2863 sayılı Koruma Kanunu yönetiminde ne değişti?", "options": ["Koruma kurulları tamamen kaldırıldı", "Kültür ve tabiat varlıklarının kurulları birbirinden ayrıldı (Kurul / Komisyon)", "Tüm yetki belediyelere devredildi", "Koruma amaçlı plan süresi 10 yıla çıkarıldı"], "answer": 1, "exp": "Dosya 4 s. 16–19: Önce tek ortak kurul vardı; sonra Kültür Varlıklarını Koruma Kurulları ve Tabiat Varlıklarını Koruma Komisyonları ayrıldı."}, {"id": 25, "type": "mc", "topic": "Dosya 4: Özel Planlar", "q": "2634 sayılı Turizmi Teşvik Kanunu'na göre 'Tourism Region' (bölge) ve 'Tourism Zone' (merkez) ayrımı ve plan yetkisi hangisidir?", "options": ["Region parsel ölçeği; Zone geniş alan — Belediye onaylar", "Region geniş alan (Kapadokya); Zone parsel ölçeği — Kültür ve Turizm Bakanlığı onaylar", "İkisi de il ölçeğidir — Cumhurbaşkanı onaylar", "Zone sadece Region içinde olabilir — Çevre Bakanlığı onaylar"], "answer": 1, "exp": "Dosya 4 s. 23–25: Zone bölge içinde veya dışında olabilir; tüm planlar Kültür ve Turizm Bakanlığındadır."}, {"id": 26, "type": "mc", "topic": "Dosya 4-Ext: Kentsel Dönüşüm", "q": "Slayttaki 5 kentsel dönüşüm kanunundan (5104, 5366, 5393/73, 5998, 6306) hangisinde KAMULAŞTIRMA yoktur?", "options": ["5104", "5366", "5998", "6306"], "answer": 2, "exp": "Dosya 4-Ext s. 2 tablosu: 5998 sayılı Kanun sütununda açıkça 'There is no expropriation' yazar."}, {"id": 27, "type": "mc", "topic": "Dosya 4-Ext: Kentsel Dönüşüm", "q": "6306 sayılı Kanun'da Riskli Alan ve Rezerv Yapı Alanı kararlarını sırasıyla kim verir?", "options": ["Bakanlık / Belediye", "Cumhurbaşkanı / Bakanlık", "TOKİ / Cumhurbaşkanı", "Cumhurbaşkanı / Belediye"], "answer": 1, "exp": "Dosya 4-Ext s. 4 & 23: Riskli alan = President (Cumhurbaşkanı); Rezerv yapı alanı = Ministry (Bakanlık)."}, {"id": 28, "type": "mc", "topic": "Dosya 4-Ext: Kentsel Dönüşüm", "q": "6306'da bir bölgenin imara aykırı yapılaşma nedeniyle 'Riskli Alan' ilan edilebilmesi için aykırı yapı oranı en az yüzde kaç olmalıdır?", "options": ["%50", "%55", "%65", "%75"], "answer": 2, "exp": "Dosya 4-Ext s. 6: Yapıların en az %65'i İmar Kanunu'na aykırıysa riskli alan ilan edilebilir."}, {"id": 29, "type": "mc", "topic": "Dosya 4-Ext: Kentsel Dönüşüm", "q": "6306'ya göre riskli yapıya itiraz, yıkım süresi, uygulama kararı ve güçlendirme çoğunluğu hangi seçenekte doğrudur?", "options": ["15 gün / 90 gün / %50+1 / 4/5", "30 gün / 60 gün / 2/3 / 3/4", "15 gün / 60 gün / 2/3 / %50+1", "7 gün / 90 gün / %50+1 / 2/3"], "answer": 0, "exp": "Dosya 4-Ext s. 13, 15, 17, 23: Teknik komiteye itiraz 15 gün, yıkım ≥ 90 gün, karar %50+1, güçlendirme 4/5."}, {"id": 30, "type": "mc", "topic": "Dosya 4-Ext: Kentsel Dönüşüm", "q": "Riskli yapıda karara katılmayan malikin payı diğer paydaşlara açık artırmayla satılamazsa ne yapılır?", "options": ["Belediyeye bedelsiz terk edilir", "Anlaşmayı kabul eden üçüncü kişilere satılır", "Yıkım iptal edilir", "Hazine'ye devredilir"], "answer": 1, "exp": "Dosya 4-Ext s. 20: Riskli alan/rezervde Başkanlık/idare/TOKİ satın alır; riskli yapıda anlaşmayı kabul eden üçüncü kişiye satılır."}, {"id": 31, "type": "mc", "topic": "Dosya 5: Uygulama & Yapı İzni", "q": "Aşağıdakilerden hangisi 'on-site' (parsel/ada içi) değil, 'off-site' servis alanına örnektir?", "options": ["Yol ve drenaj", "Park ve açık alan", "Okul ve hastane", "Elektrik ve doğalgaz"], "answer": 2, "exp": "Dosya 5 s. 6: Off-site servisler okul, hastane, kanalizasyon/arıtma merkezi gibi geniş ölçekli donatılardır."}, {"id": 32, "type": "mc", "topic": "Dosya 5: Uygulama & Yapı İzni", "q": "DOP (Contribution Percentage) üst sınırı yıllara göre nasıl değişmiştir?", "options": ["%30 → %35 → %40", "%35 → %40 (2003) → %45 (2019 / 7181)", "%25 → %35 → %45", "%40 → %45 → %50"], "answer": 1, "exp": "Dosya 5 s. 17: İlk hâli %35, 2003 değişikliğiyle %40, 2019 (7181) ile %45."}, {"id": 33, "type": "mc", "topic": "Dosya 5: Uygulama & Yapı İzni", "q": "40.000 m²'lik bir düzenleme alanında 14.000 m² kamu alanı gerekiyorsa DOP oranı nedir ve 1.000 m² parselden kaç m² kalır?", "options": ["%35 — 650 m²", "%40 — 600 m²", "%45 — 550 m²", "%30 — 700 m²"], "answer": 0, "exp": "DOP = 14.000 / 40.000 = %35. 1.000 × (1 − 0,35) = 650 m² kalır."}, {"id": 34, "type": "mc", "topic": "Dosya 5: Uygulama & Yapı İzni", "q": "2001 tarihli 4650 sayılı Kanun, Kamulaştırma Kanunu'na (2942) hangi önemli şartı getirmiştir?", "options": ["Ödeme zorunluluğunu kaldırmıştır", "Satın alma usulü ve ödenek bloke edilmeden başlanamaması şartını", "İptal davası süresini 90 güne çıkarmıştır", "Bilirkişi uygulamasını sonlandırmıştır"], "answer": 1, "exp": "Dosya 5 s. 32–33: Satın alma usulü ve yeterli ödeneğin Merkez Bankasında bloke edilmesi şartı getirildi."}, {"id": 35, "type": "mc", "topic": "Dosya 5: Uygulama & Yapı İzni", "q": "Kamulaştırma akış şemasına göre aşağıdaki ifadelerden hangisi doğrudur?", "options": ["Tescil kararı temyiz edilebilir, bedel tespiti kesindir", "Hem tescil hem bedel tespiti kesindir", "Bedel tespiti temyiz edilebilir; tescil kararı kesindir ve temyiz edilemez", "İdare mahkemesine iptal davası 15 gündür"], "answer": 2, "exp": "Dosya 5 s. 36–37: İptal davası 30 gün; bedel tespiti temyiz edilebilir; tescil kararı kesindir."}, {"id": 36, "type": "mc", "topic": "Dosya 5: Uygulama & Yapı İzni", "q": "Yeni gelişme alanında arsa düzenlemesi bitmiş ama yol/su/kanalizasyon henüz yapılmamışsa yapı ruhsatı hangi istisnayla verilebilir?", "options": ["Hiçbir koşulda verilemez", "Altyapı payının %25'i peşin, kalanı altyapı bitince 6 ay içinde ödenirse", "Altyapı payının %50'si peşin, kalanı 1 yıl içinde ödenirse", "Belediye başkanı sözlü izin verirse"], "answer": 1, "exp": "Dosya 5 s. 42: Payın %25'i peşin, kalanı altyapı tamamlanınca 6 ay içinde."}, {"id": 37, "type": "tf", "topic": "Dosya 1: Hukuka Giriş", "q": "Özel hukuk ilişkilerinde devletin bireye karşı üstün gücü (superior power) vardır.", "answer": false, "exp": "Yanlış. Taraflar eşittir; kamu üstünlüğü Kamu Hukukunda (Public Law) vardır."}, {"id": 38, "type": "tf", "topic": "Dosya 1: Hukuka Giriş", "q": "İngiltere'nin (UK) anayasası yazılı değildir (unwritten constitution).", "answer": true, "exp": "Doğru (Dosya 1 s. 9)."}, {"id": 39, "type": "tf", "topic": "Dosya 1: Hukuka Giriş", "q": "TBMM, Cumhurbaşkanının geri gönderdiği kanunu aynen kabul ederse Cumhurbaşkanı kanunu ikinci kez geri gönderebilir.", "answer": false, "exp": "Yanlış. Aynen kabul edilirse yayımlamak zorundadır; yalnızca değiştirilirse tekrar geri gönderebilir."}, {"id": 40, "type": "tf", "topic": "Dosya 1: Hukuka Giriş", "q": "Cumhurbaşkanlığı Kararnamesi Resmî Gazete'de yayımlandığı gün yürürlüğe girer.", "answer": true, "exp": "Doğru (Dosya 1 s. 27)."}, {"id": 41, "type": "tf", "topic": "Dosya 2: Planlama Sistemi", "q": "Düzenleyici (regulatory) planlama sisteminde plan ve yapı izni yasal olarak birbirinden ayrılmıştır.", "answer": false, "exp": "Yanlış. Ayrılık Discretionary (UK) sistemindedir; Regulatory sistemde ayrılmaz."}, {"id": 42, "type": "tf", "topic": "Dosya 2: Planlama Sistemi", "q": "Plan hiyerarşisinde üst plandan alt plana inildikçe ayrıntı ve somutlaşma artar.", "answer": true, "exp": "Doğru (+information, +detailed, +embodiment — Dosya 2 s. 12)."}, {"id": 43, "type": "tf", "topic": "Dosya 2: Planlama Sistemi", "q": "26 NUTS2 bölgesi planlama bölgesi olarak kabul edilmiş ve her birinde Kalkınma Ajansı kurulmuştur.", "answer": true, "exp": "Doğru (Dosya 2 s. 19, 23–24)."}, {"id": 44, "type": "tf", "topic": "Dosya 3: Plan Onayı & Değişiklik", "q": "1985 öncesi yerel imar planlarını belediye meclisleri onaylıyordu.", "answer": false, "exp": "Yanlış. 1985 öncesi merkezî yönetim (Bayındırlık Bakanlığı) onaylıyordu."}, {"id": 45, "type": "tf", "topic": "Dosya 3: Plan Onayı & Değişiklik", "q": "Plan değişikliğiyle çıkmaz sokak (cul-de-sac) oluşturulabilir.", "answer": false, "exp": "Yanlış. Tip 3 kriterlerine göre çıkmaz sokak yapılamaz (Dosya 3 s. 33)."}, {"id": 46, "type": "tf", "topic": "Dosya 3: Plan Onayı & Değişiklik", "q": "7221 sayılı Kanun'a göre parsel bazında yoğunluk ve kat artışı yapan plan değişikliği yapılamaz.", "answer": true, "exp": "Doğru (Dosya 3 s. 34)."}, {"id": 47, "type": "tf", "topic": "Dosya 4: Özel Planlar", "q": "Özel amaçlı kanunların planlama kararları 3194 sayılı İmar Kanunu'nun önüne geçer.", "answer": true, "exp": "Doğru (Dosya 4 s. 4)."}, {"id": 48, "type": "tf", "topic": "Dosya 4: Özel Planlar", "q": "Boğaziçi Geri Görünüm ve Etkilenme bölgelerinde ticaret fonksiyonu da verilebilir.", "answer": false, "exp": "Yanlış. Slayt s. 9: Yalnızca konut (only residential function) verilebilir."}, {"id": 49, "type": "tf", "topic": "Dosya 4: Özel Planlar", "q": "Koruma amaçlı imar planı katılımcı yaklaşımla 3 yıl içinde yapılır ve belediye görüşü 2 ayda verilir.", "answer": true, "exp": "Doğru (Dosya 4 s. 21)."}, {"id": 50, "type": "tf", "topic": "Dosya 4-Ext: Kentsel Dönüşüm", "q": "6306 kapsamında Rezerv Yapı Alanında da elektrik, su ve doğalgaz kesintisi uygulanabilir.", "answer": false, "exp": "Yanlış (Dosya 4-Ext s. 24 tablosu): Riskli yapı ve Riskli alanda var; Rezerv yapı alanında yoktur."}, {"id": 51, "type": "tf", "topic": "Dosya 4-Ext: Kentsel Dönüşüm", "q": "6306'da riskli bina tespiti için tüm maliklerin imzası şarttır.", "answer": false, "exp": "Yanlış. Tek bir malikin başvurusu yeterlidir; ayrıca Başkanlık/idare resen de yapabilir."}, {"id": 52, "type": "tf", "topic": "Dosya 5: Uygulama & Yapı İzni", "q": "Bir parselin tamamı kamu hizmet alanında kalıyorsa isteğe bağlı yöntemle imar parseli oluşturulabilir.", "answer": false, "exp": "Yanlış (Dosya 5 s. 9): LR (md. 18) veya kamulaştırma beklenmelidir."}, {"id": 53, "type": "tf", "topic": "Dosya 5: Uygulama & Yapı İzni", "q": "İmar planına göre yapılacak kamu hizmetlerinde ayrıca kamu yararı kararı almaya gerek yoktur.", "answer": true, "exp": "Doğru (Dosya 5 s. 35 akış şeması)."}, {"id": 54, "type": "tf", "topic": "Dosya 5: Uygulama & Yapı İzni", "q": "Yalnızca yapı ruhsatı (construction permit) olan bir bina Türkiye'de yasal yapı stoku sayılır.", "answer": false, "exp": "Yanlış (Dosya 5 s. 38): Hem yapı ruhsatı hem yapı kullanma izni (occupancy permit) gerekir."}, {"id": 55, "type": "blank", "topic": "Dosya 1: Hukuka Giriş", "q": "Anayasanın temel düzenlemesini ayrıntılandıran ve Cumhurbaşkanlığı ile kamu tüzel kişilerinin çıkarabildiği, kanuna aykırı olamayan kaynağın Türkçe adı nedir?", "answers": ["yönetmelik", "by-law", "bylaw", "by law"], "exp": "Yönetmelik (By-Law) — Dosya 1 s. 28–29."}, {"id": 56, "type": "blank", "topic": "Dosya 2: Planlama Sistemi", "q": "Uygulama imar planının (detailed local plan) ölçeği kaçtır? (Örn: 1/1000)", "answers": ["1/1000", "1/1.000", "1:1000", "1:1.000"], "exp": "1/1.000 — Dosya 2 s. 14."}, {"id": 57, "type": "blank", "topic": "Dosya 2: Planlama Sistemi", "q": "Türkiye'de Kalkınma Ajanslarının kurulduğu NUTS2 bölgesi sayısı kaçtır?", "answers": ["26"], "exp": "26 NUTS2 bölgesi — Dosya 2 s. 18–19."}, {"id": 58, "type": "blank", "topic": "Dosya 3: Plan Onayı & Değişiklik", "q": "Yerel plan onay yetkisini 1985'te belediyelere devreden İmar Kanunu'nun numarası nedir?", "answers": ["3194"], "exp": "3194 sayılı İmar Kanunu — Dosya 3 s. 2–3."}, {"id": 59, "type": "blank", "topic": "Dosya 3: Plan Onayı & Değişiklik", "q": "H1 = 12 m ve H2 = 14 m olan iki bina için K formülüne göre gerekli minimum mesafe kaç metredir?", "answers": ["20", "20m", "20 m"], "exp": "K = (12 + 14)/2 + 7 = 13 + 7 = 20 m."}, {"id": 60, "type": "blank", "topic": "Dosya 3: Plan Onayı & Değişiklik", "q": "7221 sayılı Kanun'a göre yoğunluk/yükseklik artışında gereken donatılar ada merkezinden kaç metre yarıçap içinde karşılanmalıdır?", "answers": ["500", "500m", "500 m"], "exp": "500 m yarıçap — Dosya 3 s. 34."}, {"id": 61, "type": "blank", "topic": "Dosya 4: Özel Planlar", "q": "Boğaziçi Kanunu'nun numarası nedir?", "answers": ["2960"], "exp": "2960 sayılı Boğaziçi Kanunu (1983) — Dosya 4 s. 3 & 5."}, {"id": 62, "type": "blank", "topic": "Dosya 4: Özel Planlar", "q": "Kültür ve tabiat varlıklarının kurullarını 08.08.2011'de ayıran KHK'nın numarası nedir?", "answers": ["648"], "exp": "648 sayılı KHK — Dosya 4 s. 16–19."}, {"id": 63, "type": "blank", "topic": "Dosya 4: Özel Planlar", "q": "Turizmi Teşvik Kanunu'nun numarası nedir?", "answers": ["2634"], "exp": "2634 sayılı Kanun (1982) — Dosya 4 s. 22."}, {"id": 64, "type": "blank", "topic": "Dosya 4-Ext: Kentsel Dönüşüm", "q": "Afet riski altındaki alanların dönüştürülmesini düzenleyen temel kanunun numarası nedir?", "answers": ["6306"], "exp": "6306 sayılı Kanun — Dosya 4-Ext s. 3."}, {"id": 65, "type": "blank", "topic": "Dosya 4-Ext: Kentsel Dönüşüm", "q": "6306 kapsamında riskli binanın güçlendirilmesi (retrofitting) için maliklerin hangi kesir oranında çoğunluğu gerekir? (örn: 4/5)", "answers": ["4/5", "%80", "80%"], "exp": "4/5 çoğunluk — Dosya 4-Ext s. 15."}, {"id": 66, "type": "blank", "topic": "Dosya 5: Uygulama & Yapı İzni", "q": "7181 sayılı Kanun (2019) ile güncellenen DOP üst sınırı yüzde kaçtır? (örn: 45)", "answers": ["45", "%45", "45%"], "exp": "%45 — Dosya 5 s. 17."}, {"id": 67, "type": "blank", "topic": "Dosya 5: Uygulama & Yapı İzni", "q": "Kamulaştırma bedelinin mahkeme kararından sonra yatırılması için süre kaç gündür?", "answers": ["15", "15 gün"], "exp": "15 gün — Dosya 5 s. 37."}, {"id": 68, "type": "blank", "topic": "Dosya 5: Uygulama & Yapı İzni", "q": "Yapı ruhsatı alındıktan sonra inşaata en geç kaç yıl içinde başlanmalıdır?", "answers": ["2", "2 yıl"], "exp": "2 yılda başla, 5 yılda bitir — Dosya 5 s. 38."}]};
+
+    function safeGet(key, fallback) {
+      try {
+        const v = localStorage.getItem(key);
+        return v === null ? fallback : v;
+      } catch (e) { return fallback; }
+    }
+    function safeSet(key, val) {
+      try { localStorage.setItem(key, val); } catch (e) {}
+    }
+
+    // ---------- THEME ----------
+    const themeBtn = document.getElementById("themeBtn");
+    const themeColorMeta = document.getElementById("themeColorMeta");
+    function applyTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      themeBtn.textContent = t === "dark" ? "☀️ Açık" : "🌙 Koyu";
+      if (themeColorMeta) themeColorMeta.setAttribute("content", t === "dark" ? "#171c26" : "#ffffff");
+      safeSet("sbp327_theme", t);
+    }
+    applyTheme(safeGet("sbp327_theme", "light"));
+    themeBtn.addEventListener("click", () => {
+      applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    });
+
+    // ---------- MAIN BOTTOM NAV ----------
+    document.querySelectorAll("#mainNav .bnav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#mainNav .bnav-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.view).classList.add("active");
+        window.scrollTo({ top: 0, behavior: "auto" });
+      });
+    });
+
+    // ---------- VIEW 1: NOTES ----------
+    const topicsContainer = document.getElementById("topicsContainer");
+    function renderTable(tbl) {
+      const thead = "<tr>" + tbl.headers.map(h => `<th>${h}</th>`).join("") + "</tr>";
+      const tbody = tbl.rows.map(r => "<tr>" + r.map(c => `<td>${c}</td>`).join("") + "</tr>").join("");
+      return `<div class="table-wrap"><table><caption>${tbl.caption}</caption><thead>${thead}</thead><tbody>${tbody}</tbody></table></div>`;
+    }
+
+    function renderTopics(filterText = "") {
+      const q = filterText.trim().toLowerCase();
+      const filtered = DATA.topics.filter(t => !q || JSON.stringify(t).toLowerCase().includes(q));
+      if (!filtered.length) {
+        topicsContainer.innerHTML = `<div class="empty-msg">“${filterText}” için eşleşen konu bulunamadı.</div>`;
+        return;
+      }
+      topicsContainer.innerHTML = filtered.map((t, idx) => `
+        <article class="topic-card${idx > 0 && !q ? " collapsed" : ""}" data-id="${t.id}">
+          <div class="topic-header">
+            <div class="topic-title-wrap">
+              <div class="topic-top-line">
+                <span class="badge">${t.badge}</span>
+                <span class="topic-source">${t.source}</span>
+              </div>
+              <h3 class="topic-title">${t.title}</h3>
+            </div>
+            <span class="chev">▾</span>
+          </div>
+          <div class="topic-body">
+            <div class="box logic"><strong>Mantığı Nedir?</strong> ${t.logic}</div>
+            <ul>${t.bullets.map(b => `<li>${b}</li>`).join("")}</ul>
+            ${(t.tables || []).map(renderTable).join("")}
+            ${t.warning ? `<div class="box warning">${t.warning}</div>` : ""}
+            <div class="box example">${t.example}</div>
+          </div>
+        </article>
+      `).join("");
+
+      topicsContainer.querySelectorAll(".topic-header").forEach(h => {
+        h.addEventListener("click", () => h.parentElement.classList.toggle("collapsed"));
+      });
+    }
+    renderTopics();
+    document.getElementById("noteSearch").addEventListener("input", e => renderTopics(e.target.value));
+    document.getElementById("expandAllBtn").addEventListener("click", () => {
+      document.querySelectorAll(".topic-card").forEach(c => c.classList.remove("collapsed"));
+    });
+    document.getElementById("collapseAllBtn").addEventListener("click", () => {
+      document.querySelectorAll(".topic-card").forEach(c => c.classList.add("collapsed"));
+    });
+
+    // Calculators
+    function calcK() {
+      const h1 = parseFloat(document.getElementById("kH1").value) || 0;
+      const h2 = parseFloat(document.getElementById("kH2").value) || 0;
+      const d = parseFloat(document.getElementById("kDist").value) || 0;
+      const k = (h1 + h2) / 2 + 7;
+      const ok = d >= k;
+      const el = document.getElementById("kResult");
+      el.className = "calc-result " + (ok ? "ok" : "bad");
+      const kStr = k.toFixed(2).replace(/\.00$/, "");
+      el.innerHTML = `<strong>K = (${h1} + ${h2}) / 2 + 7 = ${kStr} m</strong><br>` +
+        (ok ? `Mevcut (${d} m) ≥ K → <strong>YAPILABİLİR.</strong>` : `Mevcut (${d} m) &lt; K → <strong>YAPILAMAZ.</strong>`);
+    }
+    ["kH1", "kH2", "kDist"].forEach(id => document.getElementById(id).addEventListener("input", calcK));
+    calcK();
+
+    function calcDOP() {
+      const total = Math.max(1, parseFloat(document.getElementById("dopTotal").value) || 1);
+      const pub = Math.max(0, parseFloat(document.getElementById("dopPublic").value) || 0);
+      const parcel = Math.max(1, parseFloat(document.getElementById("dopParcel").value) || 1);
+      const ratio = (pub / total) * 100;
+      const applied = Math.min(45, ratio);
+      const cut = parcel * (applied / 100);
+      const left = parcel - cut;
+      const extra = ratio > 45 ? pub - total * 0.45 : 0;
+      const el = document.getElementById("dopResult");
+      el.className = "calc-result " + (ratio <= 45 ? "ok" : "bad");
+      el.innerHTML = `<strong>DOP: %${ratio.toFixed(2).replace(/\.00$/, "")}</strong>` +
+        (ratio <= 45
+          ? ` (uygun)<br>${parcel} m² parselden <strong>${cut.toFixed(1).replace(/\.0$/, "")} m²</strong> kesilir, <strong>${left.toFixed(1).replace(/\.0$/, "")} m²</strong> kalır.`
+          : ` (&gt; %45 tavanı aşıyor!)<br>%45 uygulanır; kalan <strong>${extra.toFixed(0)} m²</strong> Hazine/kamulaştırmadan. Parselden ${cut.toFixed(1).replace(/\.0$/, "")} m² kesilir (${left.toFixed(1).replace(/\.0$/, "")} m² kalır).`);
+    }
+    ["dopTotal", "dopPublic", "dopParcel"].forEach(id => document.getElementById(id).addEventListener("input", calcDOP));
+    calcDOP();
+
+    // ---------- VIEW 2: ÖZET (TRAPS, NUMBERS, GLOSSARY) ----------
+    let refTab = "traps";
+    function switchRefTab(tab) {
+      refTab = tab;
+      document.getElementById("refTrapsWrap").style.display = tab === "traps" ? "block" : "none";
+      document.getElementById("refNumbersWrap").style.display = tab === "numbers" ? "block" : "none";
+      document.getElementById("refGlossaryWrap").style.display = tab === "glossary" ? "block" : "none";
+    }
+    document.querySelectorAll("#refTabs .pill").forEach(p => {
+      p.addEventListener("click", () => {
+        document.querySelectorAll("#refTabs .pill").forEach(x => x.classList.remove("active"));
+        p.classList.add("active");
+        switchRefTab(p.dataset.ref);
+      });
+    });
+
+    function renderRefs(filterText = "") {
+      const q = filterText.trim().toLowerCase();
+      const traps = DATA.traps.filter(t => !q || (t[0] + " " + t[1]).toLowerCase().includes(q));
+      document.getElementById("trapsContainer").innerHTML = traps.length
+        ? traps.map((t, i) => `<div class="trap-card"><strong class="trap-head">${i + 1}. ${t[0]}</strong>${t[1]}</div>`).join("")
+        : `<div class="empty-msg">Eşleşen tuzak yok.</div>`;
+
+      const nums = DATA.numbers.filter(n => !q || n.join(" ").toLowerCase().includes(q));
+      document.getElementById("numbersList").innerHTML = nums.length
+        ? nums.map(n => `<div class="ref-item"><div class="ref-item-head"><span class="ref-item-title">${n[1]}</span><span class="badge">${n[0]}</span></div><div>${n[2]}</div></div>`).join("")
+        : `<div class="empty-msg">Eşleşen sayı/yasa yok.</div>`;
+
+      const gl = DATA.glossary.filter(g => !q || g.join(" ").toLowerCase().includes(q));
+      document.getElementById("glossaryList").innerHTML = gl.length
+        ? gl.map(g => `<div class="ref-item"><div class="ref-item-head"><span class="ref-item-title">${g[0]}</span><span class="badge">${g[1]}</span></div><div class="ref-item-sub">${g[2]}</div></div>`).join("")
+        : `<div class="empty-msg">Eşleşen terim yok.</div>`;
+    }
+    renderRefs();
+    document.getElementById("refSearch").addEventListener("input", e => renderRefs(e.target.value));
+
+    // ---------- VIEW 3: FLASHCARDS WITH SWIPE ----------
+    let fcOrder = DATA.flashcards.map((_, i) => i);
+    let fcCat = "all";
+    let fcIdx = 0;
+    let fcFlipped = false;
+    let fcState = (() => { try { return JSON.parse(safeGet("sbp327_fc", "{}")); } catch (e) { return {}; } })();
+    function saveFc() { safeSet("sbp327_fc", JSON.stringify(fcState)); }
+
+    function getVisibleFcIndices() {
+      return fcOrder.filter(i => {
+        if (fcCat === "all") return true;
+        if (fcCat === "review") return fcState[i] === "review";
+        return DATA.flashcards[i].cat === fcCat;
+      });
+    }
+
+    function renderFc() {
+      const vis = getVisibleFcIndices();
+      const knownCount = Object.values(fcState).filter(v => v === "known").length;
+      const revCount = Object.values(fcState).filter(v => v === "review").length;
+      document.getElementById("fcKnown").textContent = knownCount;
+      document.getElementById("fcReview").textContent = revCount;
+      document.getElementById("fcProgress").style.width = `${Math.round((knownCount / DATA.flashcards.length) * 100)}%`;
+
+      const cardEl = document.getElementById("fcCard");
+      cardEl.style.transform = "";
+      cardEl.classList.remove("swipe-left", "swipe-right");
+
+      if (!vis.length) {
+        document.getElementById("fcPos").textContent = "0 / 0";
+        document.getElementById("fcCat").textContent = "";
+        document.getElementById("fcText").textContent = "Bu filtrede kart yok. Başka sekme seç!";
+        document.getElementById("fcHint").textContent = "";
+        cardEl.classList.remove("flipped");
+        return;
+      }
+      if (fcIdx >= vis.length) fcIdx = 0;
+      if (fcIdx < 0) fcIdx = vis.length - 1;
+      const realIdx = vis[fcIdx];
+      const item = DATA.flashcards[realIdx];
+      const st = fcState[realIdx];
+      const stTag = st === "known" ? " • ✓ Biliyorum" : st === "review" ? " • ↻ Tekrar" : "";
+      document.getElementById("fcPos").textContent = `${fcIdx + 1} / ${vis.length}`;
+      document.getElementById("fcCat").innerHTML = item.cat + stTag;
+      document.getElementById("fcText").textContent = fcFlipped ? item.a : item.q;
+      document.getElementById("fcHint").textContent = fcFlipped
+        ? "Soru için dokun • Sağa: Biliyorum • Sola: Tekrar"
+        : "Cevap için dokun • Sağa: Biliyorum • Sola: Tekrar";
+      cardEl.classList.toggle("flipped", fcFlipped);
+    }
+
+    function markFc(status) {
+      const vis = getVisibleFcIndices();
+      if (!vis.length) return;
+      fcState[vis[fcIdx]] = status;
+      saveFc();
+      fcIdx++;
+      fcFlipped = false;
+      renderFc();
+    }
+
+    const fcCard = document.getElementById("fcCard");
+    let touchStartX = 0, touchStartY = 0, touchDx = 0, touchMoved = false;
+    fcCard.addEventListener("touchstart", e => {
+      if (!e.touches || !e.touches.length) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      touchDx = 0;
+      touchMoved = false;
+      fcCard.style.transition = "none";
+    }, { passive: true });
+
+    fcCard.addEventListener("touchmove", e => {
+      if (!e.touches || !e.touches.length) return;
+      const dx = e.touches[0].clientX - touchStartX;
+      const dy = e.touches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) {
+        touchMoved = true;
+        touchDx = dx;
+        const rot = Math.max(-12, Math.min(12, dx / 18));
+        fcCard.style.transform = `translateX(${dx}px) rotate(${rot}deg)`;
+        fcCard.classList.toggle("swipe-right", dx > 45);
+        fcCard.classList.toggle("swipe-left", dx < -45);
+      }
+    }, { passive: true });
+
+    fcCard.addEventListener("touchend", () => {
+      fcCard.style.transition = "";
+      if (touchMoved && Math.abs(touchDx) > 85) {
+        if (touchDx > 0) markFc("known");
+        else markFc("review");
+      } else {
+        fcCard.style.transform = "";
+        fcCard.classList.remove("swipe-left", "swipe-right");
+      }
+    });
+
+    fcCard.addEventListener("click", () => {
+      if (touchMoved) { touchMoved = false; return; }
+      fcFlipped = !fcFlipped;
+      renderFc();
+    });
+
+    fcCard.addEventListener("keydown", e => {
+      if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); fcFlipped = !fcFlipped; renderFc(); }
+    });
+
+    document.getElementById("fcPrevBtn").addEventListener("click", () => { fcIdx--; fcFlipped = false; renderFc(); });
+    document.getElementById("fcMarkKnownBtn").addEventListener("click", () => markFc("known"));
+    document.getElementById("fcMarkReviewBtn").addEventListener("click", () => markFc("review"));
+    document.getElementById("fcShuffleBtn").addEventListener("click", () => {
+      for (let i = fcOrder.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [fcOrder[i], fcOrder[j]] = [fcOrder[j], fcOrder[i]];
+      }
+      fcIdx = 0; fcFlipped = false; renderFc();
+    });
+    document.getElementById("fcResetBtn").addEventListener("click", () => {
+      fcState = {}; saveFc(); fcIdx = 0; fcFlipped = false; renderFc();
+    });
+    document.querySelectorAll("#fcTabs .pill").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll("#fcTabs .pill").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        fcCat = tab.dataset.cat; fcIdx = 0; fcFlipped = false; renderFc();
+      });
+    });
+    renderFc();
+
+    // ---------- VIEW 4: QUIZ & EXAM ----------
+    let qOrder = DATA.questions.map((_, i) => i);
+    let qType = "all";
+    let qTopic = "all";
+    let examMode = false;
+    let examFinished = false;
+    let answers = (() => { try { return JSON.parse(safeGet("sbp327_quiz", "{}")); } catch (e) { return {}; } })();
+    function saveQuiz() { safeSet("sbp327_quiz", JSON.stringify(answers)); }
+    let startTime = Date.now();
+    let timerId = null;
+
+    const topicSelect = document.getElementById("topicFilter");
+    const uniqueTopics = [...new Set(DATA.questions.map(q => q.topic))];
+    topicSelect.innerHTML = `<option value="all">Tüm Konular</option>` +
+      uniqueTopics.map(t => `<option value="${t}">${t}</option>`).join("");
+
+    function normalizeBlank(s) {
+      return (s || "").toString().trim().toLowerCase()
+        .replace(/i̇/g, "i")
+        .replace(/\s+/g, " ");
+    }
+
+    function isCorrect(q, val) {
+      if (val === undefined || val === null || val === "") return null;
+      if (q.type === "mc" || q.type === "tf") return val === q.answer;
+      const nv = normalizeBlank(val);
+      return q.answers.some(a => normalizeBlank(a) === nv);
+    }
+
+    function fmtTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function updateStats() {
+      let answered = 0, correct = 0, wrong = 0;
+      DATA.questions.forEach(q => {
+        const c = isCorrect(q, answers[q.id]);
+        if (c !== null) {
+          answered++;
+          if (c) correct++; else wrong++;
+        }
+      });
+      document.getElementById("statAnswered").textContent = `${answered}/${DATA.questions.length}`;
+      document.getElementById("statCorrect").textContent = (examMode && !examFinished) ? "—" : correct;
+      document.getElementById("statWrong").textContent = (examMode && !examFinished) ? "—" : wrong;
+      const pct = answered ? Math.round((correct / answered) * 100) : 0;
+      const elapsed = Math.floor((Date.now() - startTime) / 1000);
+      document.getElementById("statScore").textContent = (examMode && !examFinished)
+        ? fmtTime(elapsed)
+        : `%${pct} • ${fmtTime(elapsed)}`;
+      document.getElementById("progressFill").style.width = `${Math.round((answered / DATA.questions.length) * 100)}%`;
+    }
+
+    function startTimer() {
+      if (timerId) clearInterval(timerId);
+      timerId = setInterval(() => { if (!examFinished) updateStats(); }, 1000);
+    }
+    startTimer();
+
+    function getVisibleQuestions() {
+      return qOrder.map(i => DATA.questions[i]).filter(q => {
+        if (qTopic !== "all" && q.topic !== qTopic) return false;
+        if (qType === "wrong") return isCorrect(q, answers[q.id]) === false;
+        if (qType !== "all" && q.type !== qType) return false;
+        return true;
+      });
+    }
+
+    function renderQuestions() {
+      const list = document.getElementById("questionList");
+      const vis = getVisibleQuestions();
+      if (!vis.length) {
+        list.innerHTML = `<div class="empty-msg">Bu filtrede soru yok.</div>`;
+        updateStats();
+        return;
+      }
+      const reveal = !examMode || examFinished;
+      list.innerHTML = vis.map((q, idx) => {
+        const val = answers[q.id];
+        const status = isCorrect(q, val);
+        let inputHtml = "";
+        if (q.type === "mc") {
+          inputHtml = `<div class="options">` + q.options.map((opt, oi) => {
+            let cls = "opt-btn";
+            if (val === oi) cls += " selected";
+            if (reveal && status !== null) {
+              if (oi === q.answer) cls += " correct";
+              else if (val === oi && oi !== q.answer) cls += " wrong";
+            }
+            const letter = String.fromCharCode(65 + oi);
+            return `<button class="${cls}" data-qid="${q.id}" data-val="${oi}"><strong>${letter})</strong> ${opt}</button>`;
+          }).join("") + `</div>`;
+        } else if (q.type === "tf") {
+          const items = [{ l: "Doğru", v: true }, { l: "Yanlış", v: false }];
+          inputHtml = `<div class="tf-row">` + items.map(it => {
+            let cls = "opt-btn";
+            if (val === it.v) cls += " selected";
+            if (reveal && status !== null) {
+              if (it.v === q.answer) cls += " correct";
+              else if (val === it.v && it.v !== q.answer) cls += " wrong";
+            }
+            return `<button class="${cls}" data-qid="${q.id}" data-val="${it.v}">${it.l}</button>`;
+          }).join("") + `</div>`;
+        } else {
+          inputHtml = `<div class="blank-row">
+            <input type="text" class="num-input" data-blank="${q.id}" value="${val !== undefined ? String(val).replace(/"/g, "&quot;") : ""}" placeholder="Cevabını yaz..." />
+            <button class="btn btn-primary" data-check="${q.id}">Kontrol Et</button>
+          </div>`;
+        }
+
+        const typeLabel = q.type === "mc" ? "Seçmeli" : q.type === "tf" ? "D/Y" : "Boşluk/Hesap";
+        const expCls = reveal && status !== null ? `explanation show ${status ? "ok" : "bad"}` : "explanation";
+        const ansPrefix = q.type === "blank"
+          ? `Doğru cevap: <strong>${q.answers[0]}</strong>. `
+          : status === false ? "Yanlış. " : "Doğru! ";
+
+        return `<article class="q-card">
+          <div class="q-meta">
+            <span class="badge">${typeLabel}</span>
+            <span>#${q.id}</span>
+            <span>${q.topic}</span>
+          </div>
+          <p class="q-text">${idx + 1}. ${q.q}</p>
+          ${inputHtml}
+          <div class="${expCls}">${ansPrefix}${q.exp}</div>
+        </article>`;
+      }).join("");
+
+      list.querySelectorAll("button[data-qid]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const qid = Number(btn.dataset.qid);
+          const q = DATA.questions.find(x => x.id === qid);
+          answers[qid] = q.type === "tf" ? btn.dataset.val === "true" : Number(btn.dataset.val);
+          saveQuiz();
+          renderQuestions();
+        });
+      });
+
+      list.querySelectorAll("button[data-check]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const qid = Number(btn.dataset.check);
+          const inp = list.querySelector(`input[data-blank="${qid}"]`);
+          answers[qid] = inp.value;
+          saveQuiz();
+          renderQuestions();
+        });
+      });
+
+      list.querySelectorAll("input[data-blank]").forEach(inp => {
+        inp.addEventListener("keydown", e => {
+          if (e.key === "Enter") {
+            const qid = Number(inp.dataset.blank);
+            answers[qid] = inp.value;
+            saveQuiz();
+            renderQuestions();
+          }
+        });
+      });
+
+      updateStats();
+    }
+
+    document.querySelectorAll("#typeTabs .pill").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll("#typeTabs .pill").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        qType = tab.dataset.type;
+        renderQuestions();
+      });
+    });
+
+    topicSelect.addEventListener("change", e => { qTopic = e.target.value; renderQuestions(); });
+
+    document.getElementById("modeToggleBtn").addEventListener("click", e => {
+      examMode = !examMode;
+      examFinished = false;
+      e.target.textContent = examMode ? "Mod: Sınav (Gizli)" : "Mod: Çalışma";
+      document.getElementById("examBanner").classList.toggle("show", examMode);
+      document.getElementById("resultModal").classList.remove("show");
+      if (examMode) startTime = Date.now();
+      renderQuestions();
+    });
+
+    document.getElementById("finishExamBtn").addEventListener("click", () => {
+      examFinished = true;
+      let correct = 0, wrong = 0, blank = 0;
+      DATA.questions.forEach(q => {
+        const c = isCorrect(q, answers[q.id]);
+        if (c === true) correct++;
+        else if (c === false) wrong++;
+        else blank++;
+      });
+      const score = Math.round((correct / DATA.questions.length) * 100);
+      const elapsed = fmtTime(Math.floor((Date.now() - startTime) / 1000));
+      document.getElementById("resultTitle").textContent = `Sınav Tamamlandı — %${score} Başarı`;
+      document.getElementById("resultSummary").textContent =
+        `${DATA.questions.length} soruda ${correct} doğru, ${wrong} yanlış, ${blank} boş. Süre: ${elapsed}.`;
+      document.getElementById("resultModal").classList.add("show");
+      document.getElementById("examBanner").classList.remove("show");
+      renderQuestions();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("shuffleBtn").addEventListener("click", () => {
+      for (let i = qOrder.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [qOrder[i], qOrder[j]] = [qOrder[j], qOrder[i]];
+      }
+      renderQuestions();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      answers = {};
+      saveQuiz();
+      examFinished = false;
+      startTime = Date.now();
+      document.getElementById("resultModal").classList.remove("show");
+      if (examMode) document.getElementById("examBanner").classList.add("show");
+      renderQuestions();
+    });
+
+    renderQuestions();
+  </script>
+</body>
+</html>
